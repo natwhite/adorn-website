@@ -6,10 +6,10 @@ Plain static HTML, CSS and JS in `public/`, with no framework and no build step 
 
 | Page | What it is |
 | --- | --- |
-| `public/index.html` | Overview: hero, why, how it works, playground signpost, OpenAI evidence, functional surface, stateful DbC, honest status, learn |
+| `public/index.html` | Overview: hero, why, tests from the contract (fuzzing and contract diff), how it works, playground signpost, OpenAI evidence, functional surface, stateful DbC, honest status, learn |
 | `public/playground.html` | A StackBlitz sandbox that installs `adorn` from npm and runs the real decorator API in a Node toolchain |
-| `public/architecture.html` | Design rules, the record/install/project trick, bands and blame, trust, projection rules, strict mode, privacy, observability, testing, deliberate boundaries |
-| `public/reference.html` | Getting started, constraint vocabulary, markers, conditions, values, projections, config, CLI, add-ons, gotchas, and a searchable API index |
+| `public/architecture.html` | Design rules, the record/install/project trick, bands and blame, trust, projection rules, strict mode, privacy, observability, testing, contract diff, deliberate boundaries |
+| `public/reference.html` | Getting started, constraint vocabulary, markers, conditions, values, signatures, projections, config, CLI, add-ons, contract diff, gotchas, and a searchable API index |
 
 ## The no-drift rule, applied to the site
 
@@ -17,7 +17,8 @@ Plain static HTML, CSS and JS in `public/`, with no framework and no build step 
   files defined in `public/playground.js`) that does `npm i adorn@<version>`, so the schema and verdict in the
   browser come from the published package itself. Bump the pinned version in `playground.js` on a release.
 - **Homepage outputs come from the real library.** `npm run snippets` runs `scripts/snippets.ts` with adorn's
-  own ts-node and writes `public/assets/snippets.json`. Paste any changed output into `index.html`.
+  own ts-node and writes `public/assets/snippets.json`, the hero artifacts and the testing section's fuzz reports and
+  contract diff included. Paste any changed output into `index.html`.
 - **The API index is checked.** `npm run check` fails if `public/reference-data.js` is missing a runtime export
   of `adorn` or any of its subpaths (`adorn/schema`, `adorn/introspection`, `adorn/observe`, `adorn/privacy`,
   `adorn/test`, `adorn/otel`), or names something that no longer exists.
