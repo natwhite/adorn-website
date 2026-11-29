@@ -14,7 +14,7 @@
 
   // The npm package name and version. If adorn ever moves (a scope, a rename), change it here only.
   const PKG = 'adorn';
-  const VERSION = '0.3.0';
+  const VERSION = '0.4.0';
 
   // The toolbar note names the installed version from this one constant, so the two can't disagree.
   const versionNote = document.getElementById('sbVersion');
@@ -34,9 +34,11 @@
     "    GreaterThanEqual, LessThanEqual, Verify, Contracts,",
     "} from 'adorn';",
     "import { toolSchemaForMethod } from 'adorn/schema';",
+    "import { fuzzMethod, formatFuzzReport } from 'adorn/test';",
     "",
-    "// One declaration: the contract. The runtime check, the JSON Schema, the docs",
-    "// and an LLM tool schema are all derived from it, so they can't drift apart.",
+    "// One declaration: the contract. The runtime check, the tests, the JSON Schema,",
+    "// the docs and an LLM tool schema are all derived from it, so they can't drift apart.",
+    "// Every parameter of a contracted method is typed by a decorator.",
     "@Contract()",
     "class WeatherService {",
     "    getWeather(",
@@ -70,14 +72,23 @@
     "    }), null, 2,",
     "));",
     "",
+    "// 4 — tests derived from the same contract: every generated input satisfies",
+    "//     the descriptors, and a clean report says it sampled, not proved.",
+    "console.log('\\n' + formatFuzzReport(fuzzMethod({",
+    "    target: WeatherService,",
+    "    method: 'getWeather',",
+    "    subject: () => new WeatherService(),",
+    "})));",
+    "",
     "// The same constraints without a decoration point (the descriptor-first path).",
-    "// { extra: 'reject' } makes the object exact: an undeclared key is refused too.",
+    "// An object is exact by default: an undeclared key is refused too.",
+    "// Contracts.object(params, { extra: 'allow' }) would let it through.",
     "const params = {",
     "    location: Contracts.string.notEmpty(),",
     "    unit: Contracts.enum(['celsius', 'fahrenheit']),",
     "    days: Contracts.number.between(1, 7),",
     "};",
-    "const args = Contracts.object(params, { extra: 'reject' });",
+    "const args = Contracts.object(params);",
     "",
     "const replies = [",
     "    { location: 'Oslo', unit: 'celsius', days: 2 },",
@@ -106,6 +117,8 @@
     },
     dependencies: {
       [PKG]: VERSION,
+      // adorn/test's optional peer: the property-based tests in step 4.
+      'fast-check': '^4.0.0',
     },
     devDependencies: {
       tsx: '^4.19.0',

@@ -22,7 +22,7 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="adorn home">
         <img class="logo-mark" src="assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.3</span>
+        adorn <span class="logo-version">0.4</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="index.html">Overview</a>
@@ -77,6 +77,7 @@
           <li><a href="#privacy">Redaction &amp; privacy</a></li>
           <li><a href="#observability">Observability seam</a></li>
           <li><a href="#testing">Testing projection</a></li>
+          <li><a href="#diff">Contract diff</a></li>
           <li><a href="#boundaries">Deliberate boundaries</a></li>
         </ol>
       </nav>
@@ -176,7 +177,7 @@ toolSchemaFrom({ params: { seats: even({}) } }); // seats: { type: 'integer', mu
               <thead><tr><th>Band</th><th>Reads</th><th>Runs</th><th>Blames</th><th>Projectable</th></tr></thead>
               <tbody>
                 <tr><td><code>@EnabledWhen</code></td><td>receiver + args</td><td>before</td><td>caller ("not enabled in this state")</td><td><span class="pill warn">no, closure</span></td></tr>
-                <tr><td>Parameter constraints</td><td>one argument</td><td>before</td><td>caller</td><td><span class="pill ok">yes</span></td></tr>
+                <tr><td>Parameter constraints and the signature</td><td>one argument; the argument count</td><td>before</td><td>caller</td><td><span class="pill ok">yes</span></td></tr>
                 <tr><td><code>@Requires</code></td><td>all args</td><td>before</td><td>caller</td><td><span class="pill warn">closure: no; relation: docs</span></td></tr>
                 <tr><td><code>@Returns</code></td><td>settled result</td><td>after</td><td>callee</td><td><span class="pill ok">yes</span></td></tr>
                 <tr><td><code>@Ensures</code></td><td>result + args (+ <code>old</code>)</td><td>after</td><td>callee</td><td><span class="pill warn">closure: no; relation: docs</span></td></tr>
@@ -245,13 +246,13 @@ toolSchemaFrom({ params: { seats: even({}) } }); // seats: { type: 'integer', mu
               <thead><tr><th>Tool-schema decision</th><th>Why</th></tr></thead>
               <tbody>
                 <tr><td>No <code>$schema</code></td><td>It's a <code>parameters</code> sub-schema, not a standalone document.</td></tr>
-                <tr><td><code>required</code> = has ≥1 constraint, minus <code>@Optional</code></td><td>Sound because predicates are total: a missing argument already fails at runtime.</td></tr>
-                <tr><td><code>additionalProperties: false</code></td><td>A method's parameter set is closed. It's the one keyword runtime enforcement doesn't itself check, and it's labeled honestly as producer-steering.</td></tr>
+                <tr><td><code>required</code> = every typed position, minus the optional ones the installer recorded</td><td>Sound because predicates are total: a missing argument already fails at runtime. A position <code>@Optional()</code>, <code>@Default()</code> or a TypeScript default lets a caller omit is left out.</td></tr>
+                <tr><td><code>additionalProperties: false</code></td><td>A method's parameter set is closed: every parameter is typed, and enforcement refuses a call past the typed signature. A property name outside the schema maps to no position at all, so for the arguments object itself the keyword stays producer-steering.</td></tr>
               </tbody>
             </table>
           </div>
           <h3>Exact objects: a keyword earns its place</h3>
-          <p>A value constraint emits <code>additionalProperties</code> only when enforcement backs it. A default <code>Fields</code>, a <code>Shape</code> and every other descriptor accept extra keys, so their descriptive fragments say nothing about them. <code>Fields(fields, {extra: 'reject'})</code> refuses an undeclared own key at runtime, so its fragment emits <code>additionalProperties: false</code>, in <code>schemaForClass</code> as well as the tool schema, and there it is a necessary condition rather than producer-steering. Exactness is per descriptor: the objects nested inside an exact <code>Fields</code> stay open unless they opt in too.</p>
+          <p>A value constraint emits <code>additionalProperties</code> only when enforcement backs it. A <code>Fields</code> and a <code>@Shape</code> are exact by default: they refuse an undeclared own key at runtime, so their fragment emits <code>additionalProperties: false</code>, in <code>schemaForClass</code> as well as the tool schema, and there it is a necessary condition rather than producer-steering. <code>{extra: 'allow'}</code> opens one object, and its fragment then says nothing about extra keys. Openness is per descriptor: the objects nested inside an open <code>Fields</code> stay exact unless they opt out too.</p>
           <h3>Formats never over-claim</h3>
           <p><code>@Uuid</code>, <code>@DateTime</code> and <code>@Ipv4</code> are validating descriptors whose predicate is at least as strict as the <code>format</code> keyword they emit. <code>date-time</code> uses strict RFC 3339 with real calendar validation, not <code>Date.parse</code>. Where no keyword says exactly what a check does, the fragment says less: a time bound has no keyword and is left to enforcement, and <code>Format('url-http')</code> emits only its <code>pattern</code>, because <code>format: uri</code> would accept less than the check does.</p>
         </section>
@@ -342,6 +343,31 @@ const parameters = toolSchemaFrom({
             <strong>It samples. It doesn't prove.</strong>
             <p>A clean run means no generated sequence broke an invariant or postcondition. The report states that boundary every time, and it warns that the real methods run, side effects included.</p>
           </div>
+          <h3>Reading the relations it tests</h3>
+          <p>Because a relational clause is data, the tester can read it as well as run it. A clause that compares an argument with a literal (<code>LessThan(Arg(0), 500)</code>) feeds the literal and its neighbours, 499, 500 and 501, into that argument's generator, still filtered by the parameter's descriptors and the precondition. For every <code>Implies(p, q)</code>, the result counts on how many cases the evaluation reached it and on how many of those <code>p</code> held, and a premise that never held raises a warning: its consequent was never checked. Closures can't be read, so they're listed as not counted rather than guessed at.</p>
+          <p>An opt-in determinism oracle (<code>determinism: true</code>) runs each passing case a second time on a deep clone of its arguments and a fresh subject, and compares the results structurally. A difference is a <code>nondeterministic-result</code> finding, separate from contract findings; arguments or results that aren't plain data are counted as not comparable instead.</p>
+          <h3>Three enforcement paths, one semantics</h3>
+          <p>The decorator weave, <code>contract()</code> and <code>contract.checked</code> are three ways to enforce one contract. Their band semantics (order, the short circuit before the body, blame, value-free facts, <code>capture</code>/<code>old</code>, structural <code>Equal</code>, <code>NaN</code>, missing paths) are written down as language-neutral verdict and relation vectors that adorn owns and others may copy. Every case runs through all three paths, which must agree with the file and with each other.</p>
+        </section>
+
+        <section id="diff">
+          <h2>Contract diff</h2>
+          <p>
+            A contract that is data can be compared with another version of itself. <code>contractDiff</code>
+            reads each position of the new input contract and of the old output contract and answers
+            <code>compatible</code> (proved), <code>breaking</code> (accepting less or promising less, with a
+            witness call run through the real checks of both versions), or <code>unknown</code> (with the
+            reason). It degrades toward the weaker truth like every projection: a closure, an
+            <code>Old(...)</code> clause or a descriptor it can't read is never proved, only shown breaking by a
+            checked witness or left <code>unknown</code>.
+          </p>
+          <p>
+            What an old caller could pass is read from the old version's enforcement, never from a function's
+            source. A snapshot records the signature (<code>arity</code>, <code>extraArgs</code>), and a
+            decorated method's snapshot is read from what its installer recorded when it built the wrapper,
+            including its <code>trust</code>: a move from stripped <code>assert</code> input checks to enforced
+            ones is breaking (with a witness call) or <code>unknown</code>.
+          </p>
         </section>
 
         <section id="boundaries">

@@ -28,7 +28,7 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="adorn home">
         <img class="logo-mark" src="assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.3</span>
+        adorn <span class="logo-version">0.4</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="index.html">Overview</a>
@@ -61,12 +61,13 @@
             npm into a real Node toolchain, decorators and all, not a re-implementation. Change a constraint on
             the declaration and re-run: the runtime check an input must pass <em>and</em> the schema a consumer
             reads (here, an LLM tool schema) move together, because both are derived from that one declaration.
+            The same run fuzzes the method from its own contract and prints the report.
           </p>
         </div>
 
         <div class="sb-toolbar">
           <a class="button primary" id="sbOpen" href="https://github.com/natwhite/adorn/tree/master/examples" target="_blank" rel="noopener">Open full screen in StackBlitz ↗</a>
-          <span class="pg-note" style="margin:0">Installs <code id="sbVersion">adorn@0.3.0</code>. Runs in StackBlitz; nothing you type is sent to this site.</span>
+          <span class="pg-note" style="margin:0">Installs <code id="sbVersion">adorn@0.4.0</code>. Runs in StackBlitz; nothing you type is sent to this site.</span>
         </div>
 
         <div class="sb-frame">
@@ -92,12 +93,12 @@
           <article class="card">
             <span class="num">DESCRIPTORS</span>
             <h3>No decoration point needed</h3>
-            <p>The same run shows the descriptor-first path: <code>Contracts.number.between(1, 7)</code> fed to <code>Verify.check</code> as an exact object (<code>{extra: 'reject'}</code>), for raw <code>unknown</code> off the wire or a per-session enum.</p>
+            <p>The same run shows the descriptor-first path: <code>Contracts.number.between(1, 7)</code> fed to <code>Verify.check</code> inside an object, which is exact by default, for raw <code>unknown</code> off the wire or a per-session enum.</p>
           </article>
           <article class="card">
             <span class="num">EDIT · RE-RUN</span>
             <h3>Watch both sides move</h3>
-            <p>Change <code>@LessThanEqual(7)</code> to <code>14</code>, or edit a reply, and re-run. The schema's <code>maximum</code> and the verdict on the reply change together — that's the no-drift point, live.</p>
+            <p>Change <code>@LessThanEqual(7)</code> to <code>14</code>, or edit a reply, and re-run. The schema's <code>maximum</code>, the verdict on the reply and the fuzzer's generator change together — that's the no-drift point, live.</p>
           </article>
         </div>
       </div>
