@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>adorn Reference | Guide and API</title>
-  <meta name="description" content="Getting started with adorn, the full constraint vocabulary, projections, configuration, CLI, add-ons, and a searchable index of the public surface.">
+  <meta name="description" content="Getting started with adorn, the full constraint vocabulary, signatures, projections, testing, contract diff, configuration, CLI, add-ons, and a searchable index of the public surface.">
   <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://adorn-ts.dev/reference.html">
@@ -22,7 +22,7 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="adorn home">
         <img class="logo-mark" src="assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.3</span>
+        adorn <span class="logo-version">0.4</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="index.html">Overview</a>
@@ -64,11 +64,13 @@
           <li><a href="#conditions">Pre/postconditions</a></li>
           <li><a href="#fields">Field contracts</a></li>
           <li><a href="#values">Working with values</a></li>
+          <li><a href="#signatures">Signatures</a></li>
           <li><a href="#projections">Projections</a></li>
           <li><a href="#config">Configuration</a></li>
           <li><a href="#privacy">Privacy</a></li>
           <li><a href="#cli">CLI</a></li>
           <li><a href="#addons">Add-ons</a></li>
+          <li><a href="#diff">Contract diff</a></li>
           <li><a href="#gotchas">Gotchas</a></li>
           <li><a href="#index">API index</a></li>
         </ol>
@@ -90,10 +92,10 @@ npm i adorn
               <tbody>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn</code></td><td>Decorators, the descriptor namespaces and the <code>Contracts</code> facade, <code>contract</code> / <code>contract.checked</code>, <code>Verify</code> / <code>Enforce</code>, <code>defineConstraint</code>, and the configuration setters.</td></tr>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/schema</code></td><td>The projections: <code>toolSchemaForMethod</code>, <code>toolSchemaFrom</code>, <code>schemaForClass</code> and the docs generators.</td></tr>
-                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/introspection</code></td><td>The registry reads, the shared evaluators, and <code>normalise</code> / <code>sameNormalForm</code>.</td></tr>
+                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/introspection</code></td><td>The registry reads, the shared evaluators, <code>normalise</code> / <code>sameNormalForm</code>, and the breaking-change checks <code>contractDiff</code> / <code>contractSnapshot</code> / <code>fragmentImplies</code>.</td></tr>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/observe</code></td><td>Observation plumbing: <code>getObservationSink</code>, <code>nextCallId</code>, <code>settle</code>, <code>violationFromCheck</code>, <code>numericBoundOf</code>.</td></tr>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/privacy</code></td><td>The privacy-review projection: <code>telemetryForClass</code>, <code>generateTelemetryReport</code>.</td></tr>
-                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/test</code><br><code style="overflow-wrap:normal">adorn/otel</code></td><td>The <a href="#addons">add-ons</a>, each behind an optional peer dependency.</td></tr>
+                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/test</code><br><code style="overflow-wrap:normal">adorn/otel</code></td><td>The <a href="#addons">add-ons</a> (property-based testing and OpenTelemetry), each behind an optional peer dependency.</td></tr>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/package.json</code></td><td>The package manifest, so a consumer can record which adorn it ran: <code>require('adorn/package.json').version</code>.</td></tr>
               </tbody>
             </table>
@@ -134,6 +136,7 @@ const weather = new WeatherService();
 weather.getWeather('Lisbon', 'celsius', 3);   // ok — the body runs
 weather.getWeather('Lisbon', 'celsius', 99);  // throws: 'days' must be ≤ 7; the body never runs
 </pre></figure>
+          <p>Every parameter of a contracted method is typed by a decorator that states what it holds: a constraint, or <code>@Defined()</code> for a value adorn can't type further, such as a store or a framework object. An untyped parameter throws a <code>TypeError</code> naming it when the class is installed, and a call that passes more arguments than the signature declares is refused before the body (see <a href="#signatures">Signatures</a>).</p>
 
           <h3>5 · Project the same contract</h3>
           <figure class="code"><div class="code-head"><span>projections.ts</span><button class="copy" type="button">copy</button></div>
@@ -153,7 +156,7 @@ const tool = toolSchemaForMethod(WeatherService, 'getWeather', {
           </div>
           <div class="callout">
             <strong>Prefer a value to an exception?</strong>
-            <p>Validate the parsed arguments first with <code>Verify.check(ObjectContracts.Fields({...}), 'args', args)</code>, which returns <code>{ok, value}</code> or <code>{ok: false, path, expected, message}</code>. Add <code>{extra: 'reject'}</code> to refuse keys the tool doesn't declare. See <a href="#values">Working with values</a>.</p>
+            <p>Validate the parsed arguments first with <code>Verify.check(ObjectContracts.Fields({...}), 'args', args)</code>, which returns <code>{ok, value}</code> or <code>{ok: false, path, expected, message}</code>. A <code>Fields</code> is exact, so a key the tool doesn't declare is refused too. See <a href="#values">Working with values</a>.</p>
           </div>
         </section>
 
@@ -181,6 +184,7 @@ const tool = toolSchemaForMethod(WeatherService, 'getWeather', {
           </div>
           <p>String lengths count Unicode code points, so they agree with the <code>minLength</code>/<code>maxLength</code> they emit. <code>@Format(name)</code> also takes the named formats <code>hex</code>, <code>lowercase-hex</code>, <code>digits</code>, <code>ascii-letters</code>, <code>iso-date</code>, <code>iso-datetime</code>, <code>email</code>, <code>e164-phone</code> and <code>url-http</code>. Literal text is descriptor-only: <code>StringContracts.StartsWith(prefix)</code>, <code>EndsWith(suffix)</code> and <code>Contains(part)</code> compare UTF-16 code units, case-sensitive, and project to an escaped, anchored <code>pattern</code>.</p>
           <p>Times are descriptor-only too. <code>TimeContracts.Date()</code>, <code>Timestamp()</code> and <code>Duration()</code> accept RFC 3339 dates and timestamps and ISO 8601 durations, with optional inclusive <code>{min, max}</code> bounds written in the same form, and compare them as instants and lengths rather than as strings: <code>'2026-01-01T00:30:00+01:00'</code> is refused by <code>Timestamp({min: '2026-01-01T00:00:00Z'})</code>, because it is half an hour before it. A value that is not a valid time is refused, never coerced.</p>
+          <p><code>ValueContracts.Defined()</code> (also <code>Contracts.defined()</code>, and the parameter decorator <code>@Defined()</code>) accepts any value except <code>undefined</code>: the declared type of a parameter or field adorn can't type further. <code>ValueContracts.Func()</code> (<code>Contracts.func()</code>) accepts a function. Both are descriptors like any other: stored, generated by the fuzzer and read by <code>contractDiff</code>. Prefer a real type where one exists.</p>
           <p>Stacked decorators conjoin and evaluate top to bottom. <code>@Positive()</code> and friends were removed on purpose, because a name can't carry a boundary. Write <code>@GreaterThan(0)</code>.</p>
         </section>
 
@@ -200,16 +204,16 @@ Verify.check(member, 'member', { name: 'Ada', roles: ['admin', 'wizard'], note: 
           <ul>
             <li><code>@ArrayOf(item, {minItems?, maxItems?})</code>: every element satisfies <code>item</code>. A failure names the element's index.</li>
             <li><code>@Dictionary(value)</code>: an <strong>open</strong> map of string keys to values matching <code>value</code>.</li>
-            <li><code>@Shape(FieldClass)</code>: a DTO validated against another class's contracted fields. Extra keys pass at runtime; the tool schema closes it.</li>
-            <li><code>ObjectContracts.Fields({...}, {extra?})</code>: an optional-aware object literal, with no class needed. Extra keys pass by default; <code>{extra: 'reject'}</code> makes it exact (below).</li>
+            <li><code>@Shape(FieldClass)</code>: a DTO validated against another class's declared fields. It builds a <code>Fields</code> descriptor from the fields that carry a field decorator (base classes included), so it is exact in the same way; <code>@Optional()</code> on a field lets its key be absent.</li>
+            <li><code>ObjectContracts.Fields({...}, {extra?})</code>: an optional-aware object literal, with no class needed. Exact by default; <code>{extra: 'allow'}</code> opens it (below).</li>
             <li><code>@Nullable(item)</code>: also accepts <code>null</code>. This is different from <code>@Optional</code>, which means the value may be absent.</li>
           </ul>
-          <h3>Exact objects: <code>{extra: 'reject'}</code></h3>
-          <p><code>Fields({...})</code> accepts keys it doesn't declare, and its schema emits no <code>additionalProperties</code>. Pass <code>{extra: 'reject'}</code> (the <code>FieldsOptions</code> type; <code>Contracts.object</code> takes it too) to make one object exact. Once every declared field holds, the first own key that isn't declared is refused at its path, and the schema emits <code>additionalProperties: false</code>, which is then a statement about enforcement rather than producer-steering. A declared optional key is never extra. Exactness belongs to the one <code>Fields</code> that opts in, not to the objects nested in it.</p>
-          <figure class="code"><div class="code-head"><span>an exact list item</span><button class="copy" type="button">copy</button></div>
+          <h3>Exact objects, and <code>{extra: 'allow'}</code></h3>
+          <p>A <code>Fields({...})</code> or <code>@Shape</code> is exact. Once every declared field holds, the first own key that isn't declared is refused at its path, and the schema emits <code>additionalProperties: false</code>, which is a statement about enforcement rather than producer-steering. A declared optional key is never extra. Pass <code>{extra: 'allow'}</code> (the <code>FieldsOptions</code> type; <code>Contracts.object</code> and <code>Shape</code> take it too) to let one object accept undeclared keys; its schema then emits no <code>additionalProperties</code>. Openness belongs to the one object that opts out, not to the objects nested in it. In violation facts and telemetry, an undeclared key is <code>[REDACTED]</code> by default, because the caller chose it.</p>
+          <figure class="code"><div class="code-head"><span>an exact list item, the default</span><button class="copy" type="button">copy</button></div>
 <pre data-lang="ts">
 const items = ArrayContracts.ArrayOf(
-    ObjectContracts.Fields({ id: NumberContracts.Integer() }, { extra: 'reject' }),
+    ObjectContracts.Fields({ id: NumberContracts.Integer() }),
 );
 
 Verify.check(items, 'items', [{ id: 1 }, { id: 2, debug: true }]);
@@ -223,10 +227,11 @@ Verify.check(items, 'items', [{ id: 1 }, { id: 2, debug: true }]);
             <table>
               <thead><tr><th>Marker</th><th>Effect</th></tr></thead>
               <tbody>
-                <tr><td><code>@Optional()</code></td><td>An absent argument is fine, and the parameter is dropped from the tool schema's <code>required</code>. If any inheritance level requires it, it stays required.</td></tr>
+                <tr><td><code>@Optional()</code></td><td>An absent argument is fine, and the parameter is dropped from the tool schema's <code>required</code>. If any inheritance level requires it, it stays required. It marks a position without typing it, so it sits beside a constraint. On a field, it lets a <code>@Shape</code> key be absent.</td></tr>
                 <tr><td><code>@Default(v)</code></td><td>Publishes <code>{default: v}</code> into the schema and implies <code>@Optional</code>. It does <strong>not</strong> inject the value; the host applies it.</td></tr>
                 <tr><td><code>@Describe('…')</code></td><td>The property's <code>description</code>, which the model reads.</td></tr>
                 <tr><td><code>@Tool('…')</code></td><td>The tool's top-level <code>description</code>.</td></tr>
+                <tr><td><code>@Defined()</code></td><td>Not a marker but the loosest type: any value except <code>undefined</code>, for a parameter adorn can't type further (a store, a class instance, a callback). <code>@Optional() @Defined()</code> is any value, or absent. The fuzzer fills such a position from <code>gapFill</code>.</td></tr>
               </tbody>
             </table>
           </div>
@@ -272,7 +277,7 @@ new Bank().withdraw(0, 100);    // throws @GreaterThanEqual(1) on `amount`
     predicate: (result: number, old, account: Account) =&gt;
         account.balance === old.balance - result,                        // compare against the frozen snapshot
 })
-withdraw(account: Account, @GreaterThan(0) amount: number): number {
+withdraw(@Defined() account: Account, @GreaterThan(0) amount: number): number {
     account.balance -= amount;   // mutates the argument; `old` still holds the entry balance
     return amount;
 }
@@ -284,7 +289,10 @@ withdraw(account: Account, @GreaterThan(0) amount: number): number {
 const { Arg } = RelationContracts;
 
 const withdraw = contract.checked(
-    { requires: [RelationContracts.LessThanEqual(Arg(0), Arg(1))] },
+    {
+        params: [NumberContracts.Finite(), NumberContracts.Finite()],
+        requires: [RelationContracts.LessThanEqual(Arg(0), Arg(1))],
+    },
     (amount: number, balance: number) =&gt; balance - amount,
 );
 withdraw(150, 100);   // { ok: false, band: 'requires', message: 'Precondition not met (args[0] &lt;= args[1])', … }
@@ -318,7 +326,7 @@ class Account {
                 <tr><td><code>Verify.check(d, name, value)</code></td><td>Untrusted input as a value, such as an HTTP 400. Narrows <code>unknown</code> and reports <code>path</code> and <code>expected</code>; inside a composite, <code>rejectedBy</code> names the inner rule that refused.</td></tr>
                 <tr><td><code>Verify.that(d, name, value)</code></td><td>The same check, but it throws, returning the narrowed value on success.</td></tr>
                 <tr><td><code>toolSchemaFrom({name, description, params}, opts)</code></td><td>Tool schemas whose permitted values are known only at runtime.</td></tr>
-                <tr><td><code>contract(spec, fn)</code></td><td>Enforcing params, requires, ensures and returns on a plain function, sync or async.</td></tr>
+                <tr><td><code>contract(spec, fn)</code></td><td>Enforcing params, requires, ensures and returns on a plain function, sync or async. <code>params</code> is the signature: one typed slot per parameter.</td></tr>
                 <tr><td><code>contract.checked(spec, fn)</code></td><td>The non-throwing twin of <code>contract()</code>. Each call returns a <code>ContractVerdict</code> as a value instead of throwing, so a verdict consumer and a thrown violation can't disagree.</td></tr>
                 <tr><td><code>violationFromCheck(result)</code></td><td>Emitting a functional refusal on the observation stream.</td></tr>
                 <tr><td><code>numericBoundOf(facts)</code></td><td>Reading a refusal by a numeric bound as data: where the bound is and which side refused, or <code>undefined</code> for any other refusal. From <code>adorn/observe</code>.</td></tr>
@@ -330,12 +338,16 @@ class Account {
           <figure class="code"><div class="code-head"><span>a verdict as data, nothing thrown</span><button class="copy" type="button">copy</button></div>
 <pre data-lang="ts">
 const settle = contract.checked(
-    { returns: NumberContracts.GreaterThanEqual(0) },
+    {
+        params: [NumberContracts.Finite(), NumberContracts.Finite()],
+        returns: NumberContracts.GreaterThanEqual(0),
+    },
     (amount: number, balance: number) =&gt; balance - amount,
 );
 
-settle(30, 100);    // { ok: true, value: 70 }
-settle(150, 100);   // { ok: false, band: 'returns', facts, value: -50, message, … }
+settle(30, 100);     // { ok: true, value: 70, … }
+settle(150, 100);    // { ok: false, band: 'returns', facts, value: -50, message, … }
+settle(30, 100, 5);  // { ok: false, band: 'params', index: 2, facts: { constraint: 'signature.arity', … }, … }
 </pre></figure>
           <figure class="code"><div class="code-head"><span>per-session tool</span><button class="copy" type="button">copy</button></div>
 <pre data-lang="ts">
@@ -347,6 +359,38 @@ const schema = toolSchemaFrom({ name: 'book', params }, { provider: 'openai', st
 const reply = Verify.check(ObjectContracts.Fields(params), 'args', modelArgs);
 </pre></figure>
           <p>To try this live, use the <a href="playground.html">playground</a>.</p>
+        </section>
+
+        <section id="signatures">
+          <h2>Signatures</h2>
+          <p>A contract's signature is its typed parameter list. For <code>contract()</code> and <code>contract.checked</code> it is <code>params</code> (no <code>params</code> is a function of no arguments); for a decorated method it is one past its highest typed position, never <code>Function.length</code>, so a wrapping decorator can't change it. A call that passes more arguments than that (a trailing <code>undefined</code> isn't counted) is refused before the body, in the params band, blaming the caller, with the value-free facts <code>{constraint: 'signature.arity', params: {max}}</code>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>A <code>params</code> slot (<code>ParamSlot</code>)</th><th>Means</th></tr></thead>
+              <tbody>
+                <tr><td><code>d</code></td><td>Required, checked against descriptor <code>d</code>.</td></tr>
+                <tr><td><code>{ descriptor: [a, b] }</code></td><td>A stack at one position, checked in order. A bare array is refused.</td></tr>
+                <tr><td><code>{ descriptor: d, optional: true }</code></td><td>An absent or <code>undefined</code> argument passes; a present value, <code>null</code> included, is checked. A required slot after an optional one is refused.</td></tr>
+                <tr><td><code>Contracts.defined()</code></td><td>Any value except <code>undefined</code>, for a value adorn can't type. <code>{descriptor: Contracts.defined(), optional: true}</code> is any value, absence included.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A <code>null</code>, a hole, a closure or any other non-descriptor slot throws at declaration, as does a function whose <code>length</code> exceeds <code>params</code>, or a clause that reads an argument past the signature. To hand a function extra arguments on purpose, such as a callback given to <code>Array.prototype.map</code>, pass <code>extraArgs: 'allow'</code> on the spec, on <code>@Contract()</code> or on <code>@Validate()</code> (the <code>ContractOptions</code> type; its values are the <code>ExtraArgs</code> type, <code>'refuse' | 'allow'</code>).</p>
+          <figure class="code"><div class="code-head"><span>one typed slot per parameter</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const reschedule = contract(
+    {
+        params: [
+            Contracts.defined(),                                   // a store adorn can't type
+            { descriptor: Contracts.string.notEmpty(), optional: true },
+        ],
+    },
+    (store: Store, note?: string) =&gt; store.apply(note),
+);
+
+@Contract({ extraArgs: 'allow' })   // its methods are passed to .map on purpose
+class Formatter { /* … */ }
+</pre></figure>
         </section>
 
         <section id="projections">
@@ -409,7 +453,7 @@ adorn check  tsconfig.json                       # @Sensitive values reaching an
           <div class="grid grid-2">
             <div class="card">
               <h3><code>adorn/test</code></h3>
-              <p>Needs <code>fast-check</code>. <code>fuzzMethod</code>, <code>fuzzClass</code> and <code>fuzzFunction</code> (each with an async variant) test one unit against its own contract. <code>fuzzSequence</code> tests call sequences on stateful objects.</p>
+              <p>Needs <code>fast-check</code>. <code>fuzzMethod</code>, <code>fuzzClass</code> and <code>fuzzFunction</code> (each with an async variant) test one unit against its own contract. <code>fuzzSequence</code> tests call sequences on stateful objects. Generated inputs always satisfy the descriptors; a clause that compares an argument with a literal adds that literal and its neighbours as boundary candidates (<code>result.boundaryCandidates</code>); <code>result.premises</code> counts how often each <code>Implies</code> premise held and warns when one never did; and <code>determinism: true</code> re-runs each passing case on a deep clone of its arguments, reporting a difference as a <code>nondeterministic-result</code> finding. A clean result means no counterexample was found, not a proof. <a href="index.html#testing">A worked example</a>.</p>
               <figure class="code"><pre data-lang="bash">
 npm i -D fast-check
 </pre></figure>
@@ -424,17 +468,35 @@ setObservationSink(createOtelSink());
           </div>
         </section>
 
+        <section id="diff">
+          <h2>Contract diff</h2>
+          <p><code>contractDiff(old, next)</code> (from <code>adorn/introspection</code>) answers whether a change between two versions of a contract is breaking. Each position of the new input contract (<code>params[i]</code>, <code>signature</code>, <code>requires[j]</code>) and of the old output contract (<code>returns</code>, <code>ensures[j]</code>) is <code>compatible</code> (proved), <code>breaking</code> (with the direction, <code>narrowed-input</code> or <code>widened-output</code>, and a witness run through the real checks of both versions), or <code>unknown</code> (with the reason). Closures and <code>Old(...)</code> clauses are never proved.</p>
+          <p><code>contractSnapshot</code> turns a <code>contract()</code> function, a <code>ContractSpec</code>, or an installed decorated method (<code>contractSnapshot(Class.prototype, 'method')</code>) into plain JSON, so a stored release can be diffed against the current code in CI. A snapshot records the signature (<code>arity</code>, <code>extraArgs</code>), and a method's snapshot its <code>trust</code>, so what an old caller could pass is read from the old version's enforcement, never from a function's source. The <a href="index.html#testing">overview</a> has a worked CI example.</p>
+          <figure class="code"><div class="code-head"><span>two descriptors, as an input and as a return</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+contractDiff(N.Between(0, 10), N.Between(0, 5));
+// { verdict: 'breaking', positions: [{ position: 'value', direction: 'narrowed-input', witness: { value: 10 }, … }] }
+contractDiff(N.Between(0, 10), N.Between(0, 5), { as: 'output' });
+// { verdict: 'compatible', … }
+
+fragmentImplies(N.Between(0, 5), N.Between(0, 10));   // { verdict: 'implies' }
+fragmentImplies(N.Between(0, 10), N.Between(0, 5));   // { verdict: 'does-not-imply', witness: 10 }
+</pre></figure>
+          <p><code>fragmentImplies(a, b)</code> asks whether every value <code>a</code> accepts also satisfies <code>b</code>. Numeric intervals, code-point lengths, literal text, <code>OneOf</code> / <code>Const</code> / <code>Bool</code>, <code>Nullable</code>, <code>ArrayOf</code> and <code>Fields</code> (exact or open) are read; any other descriptor is matched only by identity. Guide: <a href="https://github.com/natwhite/adorn/blob/master/docs/contract-diff.md">docs/contract-diff.md</a>.</p>
+        </section>
+
         <section id="gotchas">
           <h2>Gotchas</h2>
           <ul>
             <li><strong><code>@Contract()</code> is required.</strong> Without it, constraints are neither enforced nor projected. adorn warns in development.</li>
-            <li><strong>Decorator order with <code>@Validate()</code>.</strong> Method decorators it should see must sit <em>below</em> it. Class-level <code>@Contract()</code> doesn't care about order.</li>
-            <li><strong>TypeScript defaults are honored.</strong> <code>f(@GreaterThanEqual(1000) t = 30_000)</code> called as <code>f()</code> uses the default. <code>@Default</code> exists to publish a default to the schema.</li>
+            <li><strong>Decorator order with <code>@Validate()</code>.</strong> Method decorators it should see must sit <em>below</em> it; a <code>@Requires</code>, <code>@Ensures</code>, <code>@Returns</code>, <code>@EnabledWhen</code> or parameter decorator written above it throws at declaration instead of being silently unenforced. Class-level <code>@Contract()</code> doesn't care about order.</li>
+            <li><strong>TypeScript defaults are honored.</strong> <code>f(@GreaterThanEqual(1000) t = 30_000)</code> called as <code>f()</code> uses the default. A defaulted parameter still needs a type to be in the signature; add <code>@Default(30_000)</code> to publish the default to the schema, or <code>@Optional()</code>.</li>
             <li><strong>A TypeScript default and <code>@Default</code> can disagree.</strong> <code>@Default(10) x = 20</code> publishes 10 and runs with 20. adorn doesn't reconcile the descriptor with TypeScript.</li>
             <li><strong>No constructor-parameter decorators yet.</strong> Use a <code>@Validate()</code>-decorated <code>static of(...)</code> factory with a private constructor.</li>
             <li><strong><code>static #private</code> blocks class decorators</strong> (TS18036). Move it to module scope.</li>
             <li><strong><code>@NotEmpty()</code> accepts whitespace.</strong> Pair it with <code>@Matches(/\S/)</code> when blank input should fail.</li>
-            <li><strong>A wrapped method reports <code>length === 0</code>.</strong> Its <code>.name</code> is correct, and <code>contract()</code> preserves <code>length</code>.</li>
+            <li><strong>Extra arguments are refused.</strong> A contracted function handed to <code>.map(fn)</code> receives <code>(value, index, array)</code> and is refused past its signature. Wrap it in an arrow, or opt out with <code>extraArgs: 'allow'</code>.</li>
+            <li><strong>Upgrading from 0.3?</strong> Objects are exact, every parameter is typed, <code>null</code> params slots are refused, and stored 0.3 <code>fields</code> JSON reads as exact. Each breaking entry in the <a href="https://github.com/natwhite/adorn/blob/master/CHANGELOG.md">changelog</a> carries its migration line.</li>
           </ul>
         </section>
 
