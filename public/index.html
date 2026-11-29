@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>adorn | Contract-driven development for TypeScript</title>
-  <meta name="description" content="adorn is contract-driven development for TypeScript. Declare a function's contract once; runtime validation, JSON Schema, docs, tests, observability, and an LLM tool schema all derive from the same declaration, so they can't drift.">
+  <meta name="description" content="adorn is contract-driven development for TypeScript. Declare a function's contract once; runtime validation, property-based tests, breaking-change checks, JSON Schema, docs, observability, and an LLM tool schema all derive from the same declaration, so they can't drift.">
   <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="adorn — contract-driven development for TypeScript">
@@ -27,7 +27,7 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="adorn home">
         <img class="logo-mark" src="assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.3</span>
+        adorn <span class="logo-version">0.4</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="index.html" aria-current="page">Overview</a>
@@ -62,17 +62,19 @@
               Decorators <strong>adorn</strong> a function with its contract &mdash; what its inputs must
               satisfy, what has to hold before and after. Runtime enforcement, JSON Schema, documentation,
               tests and telemetry are all <em>derived</em> from that one declaration instead of maintained by
-              hand, so they can't drift apart. An LLM tool schema is one of those derived artifacts, not the
-              point.
+              hand, so they can't drift apart. The contract that guards the code also tests it: generated
+              inputs, counterexamples and breaking-change checks come from the same declaration. An LLM tool
+              schema is one of those derived artifacts, not the point.
             </p>
             <div class="hero-actions">
               <a class="button primary" href="reference.html#getting-started">Get started</a>
+              <a class="button ghost" href="#testing">See the tests it derives</a>
               <a class="button ghost" href="playground.html">Try it in the browser</a>
-              <a class="button ghost" href="architecture.html">How it works</a>
             </div>
             <p class="status-note">
-              <strong>0.3, pre-1.0, MIT.</strong> The only runtime dependency is <code>tslib</code>. It's backed by a
-              large test suite, and the public surface is pinned by a test so it can't drift unnoticed.
+              <strong>0.4, pre-1.0, MIT.</strong> Strict by default: objects are exact, every parameter is typed,
+              and a call past the signature is refused. The only runtime dependency is <code>tslib</code>. It's
+              backed by a large test suite, and the public surface is pinned by a test so it can't drift unnoticed.
             </p>
           </div>
 
@@ -99,6 +101,7 @@ class WeatherService {
             <div>
               <div class="derive-tabs" role="tablist" aria-label="Derived artifacts">
                 <button role="tab" id="t-check" aria-controls="p-check" aria-selected="true">Runtime check</button>
+                <button role="tab" id="t-test" aria-controls="p-test" aria-selected="false" tabindex="-1">Tests</button>
                 <button role="tab" id="t-tool" aria-controls="p-tool" aria-selected="false" tabindex="-1">Tool schema</button>
                 <button role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Docs</button>
                 <button role="tab" id="t-tele" aria-controls="p-tele" aria-selected="false" tabindex="-1">Privacy review</button>
@@ -131,6 +134,26 @@ Value Error: WeatherService.getWeather(location, unit, days)
   but received [REDACTED] instead
 
 // values are redacted by default, with no annotation needed
+</pre>
+              </figure>
+              <figure class="code derive-panel" id="p-test" role="tabpanel" aria-labelledby="t-test" hidden>
+                <div class="code-head"><span>formatFuzzReport(fuzzMethod({ target: WeatherService, method: 'getWeather', subject, seed: 7 }))</span></div>
+<pre data-lang="bash">
+adorn fuzzing report (contract oracle — Phase B)
+================================================
+
+Fuzzed 1 method(s); declined 0; findings 0.
+
+- WeatherService.getWeather: clean — 100 cases, no crash and no field-invariant break (weak-invariant oracle — NOT correctness) (seed 7)
+    coverage:
+      [0] 'location': parametric (sound by construction)  {notEmpty}
+      [1] 'unit': parametric (sound by construction)  {oneOf}
+      [2] 'days': parametric (sound by construction)  {min ∧ max}
+    invariants re-checked: none (class declares no field contracts)
+
+Warnings:
+  ! Fuzzing runs the REAL method with generated inputs, many times. If it sends email, charges a card, or writes to a database, those effects are real and irreversible (foundation §7.2).
+  ! A clean run means "no generated input crashed it, broke a field invariant, or broke a checked postcondition" — NOT "correct" and NOT "proved". Property-based testing samples; it does not verify (foundation §7.1).
 </pre>
               </figure>
               <figure class="code derive-panel" id="p-docs" role="tabpanel" aria-labelledby="t-docs" hidden>
@@ -169,7 +192,7 @@ Value Error: WeatherService.getWeather(location, unit, days)
 
         <div class="feature-strip">
           <div><strong>Change one line</strong><span><code>@LessThanEqual(14)</code> moves the schema a consumer reads and the check its input faces together.</span></div>
-          <div><strong>One source, many readers</strong><span>The same descriptor is read by the validator, the JSON Schema, the docs and the fuzzer.</span></div>
+          <div><strong>Tested by its own contract</strong><span>The fuzzer reads the same descriptors the validator runs, and <code>contractDiff</code> tells CI when a change breaks callers.</span></div>
           <div><strong>Total predicates</strong><span><code>null</code>, <code>NaN</code> or the wrong type is reported as a contract violation, never a bare <code>TypeError</code>.</span></div>
           <div><strong>Redacted by default</strong><span>Every path adorn emits through prints <code>[REDACTED]</code> unless you opt in.</span></div>
         </div>
@@ -216,8 +239,229 @@ Value Error: WeatherService.getWeather(location, unit, days)
       </div>
     </section>
 
+    <!-- ============ TESTING ============ -->
+    <section class="section" id="testing">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Tests from the contract</p>
+          <h2>The contract that guards the code also tests it.</h2>
+          <p>
+            You've already written down what the inputs must satisfy and what the result must promise.
+            <code>adorn/test</code> turns that same declaration into property-based tests, so the test can't
+            drift from the check it exercises. When a body breaks its own promise, you get a counterexample
+            rather than a passing suite.
+          </p>
+        </div>
+
+        <div class="grid">
+          <figure class="code reveal">
+            <div class="code-head"><span>billing.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, Contracts, RelationContracts as R } from 'adorn';
+const { Arg, Result } = R;
+
+// The first 500 calls in a month are free.
+export const monthlyBill = contract(
+    {
+        params: [{
+            descriptor: [Contracts.number.integer(), Contracts.number.between(0, 100_000)],
+        }],
+        returns: Contracts.number.greaterThanEqual(0),
+        ensures: [R.Implies(R.LessThanEqual(Arg(0), 500), R.Equal(Result(), 0))],
+    },
+    function monthlyBill(calls: number) {
+        return calls &lt; 500 ? 0 : 5 + (calls - 500) * 0.01; // ◆ off by one: 500 should be free
+    },
+);
+</pre>
+          </figure>
+          <figure class="code reveal">
+            <div class="code-head"><span>billing.test.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { setValueDisclosure } from 'adorn';
+import { fuzzFunction, formatFuzzReport } from 'adorn/test';
+
+setValueDisclosure('all'); // local run: show the counterexample, redacted by default
+console.log(formatFuzzReport(fuzzFunction(monthlyBill, { seed: 42 })));
+</pre>
+          </figure>
+        </div>
+
+        <div class="reveal" style="margin-top:1.1rem">
+          <div class="derive-tabs" role="tablist" aria-label="Fuzz report">
+            <button role="tab" id="t-found" aria-controls="p-found" aria-selected="true">The bug</button>
+            <button role="tab" id="t-fixed" aria-controls="p-fixed" aria-selected="false" tabindex="-1">After the fix</button>
+          </div>
+          <figure class="code derive-panel" id="p-found" role="tabpanel" aria-labelledby="t-found">
+            <div class="code-head"><span>fuzzFunction(monthlyBill, { seed: 42 }), the body above</span></div>
+<pre data-lang="bash">
+adorn fuzzing report (contract oracle — Phase B)
+================================================
+
+Fuzzed 1 method(s); declined 0; findings 1.
+
+- monthlyBill(): FOUND (postcondition-violation) — postcondition "if args[0] &lt;= 500 then result == 0" did not hold; returned 5
+    broke postcondition: if args[0] &lt;= 500 then result == 0
+    counterexample: [500]
+    reproduce: seed 42, path 1
+    coverage:
+      [0]: parametric (sound by construction)  {integer ∧ between}
+    boundary candidates from relational clauses (mixed in, still filtered): [0] 3 value(s)
+    implication premises (how often each premise held, NOT correctness):
+      [ensures] "args[0] &lt;= 500" held on 1 of 2  (in: if args[0] &lt;= 500 then result == 0)
+
+Warnings:
+  ! Fuzzing runs the REAL method with generated inputs, many times. If it sends email, charges a card, or writes to a database, those effects are real and irreversible (foundation §7.2).
+  ! A clean run means "no generated input crashed it, broke a field invariant, or broke a checked postcondition" — NOT "correct" and NOT "proved". Property-based testing samples; it does not verify (foundation §7.1).
+</pre>
+          </figure>
+          <figure class="code derive-panel" id="p-fixed" role="tabpanel" aria-labelledby="t-fixed" hidden>
+            <div class="code-head"><span>fuzzFunction(monthlyBill, { seed: 42, determinism: true }), with calls &lt;= 500</span></div>
+<pre data-lang="bash">
+adorn fuzzing report (contract oracle — Phase B)
+================================================
+
+Fuzzed 1 method(s); declined 0; findings 0.
+
+- monthlyBill(): clean — 100 cases; postcondition oracle, guarantees held: @Returns min: a number greater than or equal to 0; @Ensures: if args[0] &lt;= 500 then result == 0 (seed 42)
+    coverage:
+      [0]: parametric (sound by construction)  {integer ∧ between}
+    boundary candidates from relational clauses (mixed in, still filtered): [0] 3 value(s)
+    implication premises (how often each premise held, NOT correctness):
+      [ensures] "args[0] &lt;= 500" held on 37 of 100  (in: if args[0] &lt;= 500 then result == 0)
+    determinism (opt-in, second run on a deep clone): 100 case(s) compared
+
+Warnings:
+  ! Fuzzing runs the REAL method with generated inputs, many times. If it sends email, charges a card, or writes to a database, those effects are real and irreversible (foundation §7.2).
+  ! A clean run means "no generated input crashed it, broke a field invariant, or broke a checked postcondition" — NOT "correct" and NOT "proved". Property-based testing samples; it does not verify (foundation §7.1).
+</pre>
+          </figure>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:1.6rem">
+          <article class="card reveal">
+            <span class="num">BOUNDARIES</span>
+            <h3>Edges from the rule itself</h3>
+            <p>A random integer up to 100 000 almost never lands on exactly 500. A clause that compares an argument with a literal feeds that literal and its neighbours into the generator (<code>&lt;= 500</code> gives 499, 500 and 501). The only failing input above is exactly 500, and that is why the run found it.</p>
+          </article>
+          <article class="card reveal">
+            <span class="num">SOUND</span>
+            <h3>Generate soundly, or decline</h3>
+            <p>Every generated input satisfies the parameter's descriptors and the precondition, boundary candidates included. A descriptor the fuzzer can't generate for is declined and named in the report, never guessed at.</p>
+          </article>
+          <article class="card reveal">
+            <span class="num">HONEST</span>
+            <h3>Clean is not proved</h3>
+            <p>A clean report means no counterexample was found, and it says so every time. Its coverage names how each position was generated, so you can see how far to trust it.</p>
+          </article>
+          <article class="card reveal">
+            <span class="num">PREMISES</span>
+            <h3>Implications that never fired</h3>
+            <p>An <code>Implies(p, q)</code> holds whenever <code>p</code> is false, so a run that never makes <code>p</code> true never checks <code>q</code>. The report counts how often each premise held, and warns when one never did.</p>
+          </article>
+          <article class="card reveal">
+            <span class="num">DETERMINISM</span>
+            <h3>Run twice, compare</h3>
+            <p>Opt in with <code>determinism: true</code>: each passing case runs again on a deep clone of its arguments, and a different result is a <code>nondeterministic-result</code> finding, kept apart from contract findings.</p>
+          </article>
+          <article class="card reveal">
+            <span class="num">STATEFUL</span>
+            <h3>Sequences, not just calls</h3>
+            <p><code>fuzzSequence</code> drives generated call sequences against one evolving object, skips calls its guards don't enable, and re-checks every invariant after each step. <a href="#stateful">See it below</a>.</p>
+          </article>
+        </div>
+
+        <div class="section-head reveal" style="margin-top:3rem">
+          <p class="eyebrow">Breaking changes, caught in CI</p>
+          <h3 style="font-size:1.5rem">Diff the contract you shipped against the one you're about to ship.</h3>
+          <p>
+            <code>contractSnapshot</code> turns a contract into plain JSON you can keep with a release.
+            <code>contractDiff</code> compares it with the current code, position by position: accepting less
+            or promising less is breaking, and every breaking answer carries a witness call that was run
+            through the real checks of both versions. What it can't prove, it reports as <code>unknown</code>
+            with the reason.
+          </p>
+        </div>
+        <div class="compare">
+          <div class="grid">
+            <figure class="code reveal">
+            <div class="code-head"><span>contracts.test.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { readFileSync, writeFileSync } from 'node:fs';
+import { contractDiff, contractSnapshot } from 'adorn/introspection';
+
+// At release: keep the contract with the release, as JSON.
+writeFileSync('contracts/monthlyBill.json', JSON.stringify(contractSnapshot(monthlyBill)));
+
+// The next version caps calls at 50 000 and lets a credit
+// take the bill below 0 (returns: Contracts.number.finite()).
+const shipped = JSON.parse(readFileSync('contracts/monthlyBill.json', 'utf8'));
+const diff = contractDiff(shipped, monthlyBill);
+if (diff.verdict === 'breaking') process.exitCode = 1; // ◆
+</pre>
+            </figure>
+            <div class="callout reveal" style="margin:0">
+              <strong>Reading the diff</strong>
+              <p><code>params[0]</code> is a narrowed input: a caller of the shipped version could send <code>100000</code>, and the new version refuses it. <code>returns</code> is a widened output: for <code>50000</code> the new contract allows a result of <code>-1</code>, which the shipped version promised never to return. <code>ensures[0]</code>, the free tier, is unchanged, and the diff proves it compatible.</p>
+            </div>
+          </div>
+          <figure class="code reveal">
+            <div class="code-head"><span>diff</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="json">
+{
+  "verdict": "breaking",
+  "positions": [
+    {
+      "position": "params[0]",
+      "band": "params",
+      "index": 0,
+      "verdict": "breaking",
+      "direction": "narrowed-input",
+      "witness": {
+        "args": [
+          100000
+        ]
+      }
+    },
+    {
+      "position": "returns",
+      "band": "returns",
+      "verdict": "breaking",
+      "direction": "widened-output",
+      "witness": {
+        "result": -1,
+        "args": [
+          50000
+        ]
+      }
+    },
+    {
+      "position": "ensures[0]",
+      "band": "ensures",
+      "index": 0,
+      "verdict": "compatible"
+    }
+  ]
+}
+</pre>
+          </figure>
+        </div>
+
+        <div class="callout reveal">
+          <strong>Three paths, one set of answers</strong>
+          <p>
+            adorn enforces a contract three ways: the decorator weave, <code>contract()</code>, and
+            <code>contract.checked</code>, which returns each call's verdict as data. Its band semantics (order,
+            blame, value-free facts, <code>old</code>, missing paths) live in language-neutral verdict vectors,
+            and every case runs through all three paths, which must agree with the file and with each other.
+            See <a href="https://github.com/natwhite/adorn/blob/master/test/vectors/verdict.json">test/vectors/verdict.json</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ HOW ============ -->
-    <section class="section" id="how">
+    <section class="section section-alt" id="how">
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">How it works</p>
@@ -255,13 +499,13 @@ Value Error: WeatherService.getWeather(location, unit, days)
           <article class="card projection reveal"><span class="where">core</span><h3>JSON Schema 2020-12</h3><p><code>schemaForClass</code> describes what enforcement will accept. When unsure it falls back to the weaker true statement, because an over-claiming schema is worse than none.</p></article>
           <article class="card projection reveal"><span class="where">core</span><h3>Documentation</h3><p>Markdown generated from the same statement that's enforced: <code>documentClass</code> → <code>renderMarkdown</code>, or <code>adorn docs</code> from the CLI.</p></article>
           <article class="card projection reveal"><span class="where">core</span><h3>Observability</h3><p>A neutral, zero-dependency sink receives value-free violation and completion facts. <code>adorn/otel</code> maps them onto OpenTelemetry.</p></article>
-          <article class="card projection reveal"><span class="where">adorn/test</span><h3>Property-based tests</h3><p><code>fast-check</code> generators derived from the contract. Generation is sound: it produces only inputs the contract accepts, or declines and says so.</p></article>
+          <article class="card projection reveal"><span class="where">adorn/test</span><h3>Property-based tests</h3><p><code>fast-check</code> generators derived from the contract. Generation is sound: it produces only inputs the contract accepts, or declines and says so. <a href="#testing">See a run</a>.</p></article>
         </div>
       </div>
     </section>
 
     <!-- ============ PLAYGROUND (lives on its own page) ============ -->
-    <section class="section section-alt" id="playground">
+    <section class="section" id="playground">
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">Playground · real adorn, in your browser</p>
@@ -280,7 +524,7 @@ Value Error: WeatherService.getWeather(location, unit, days)
     </section>
 
     <!-- ============ ONE DESCRIPTOR, MANY CONSUMERS ============ -->
-    <section class="section" id="evidence">
+    <section class="section section-alt" id="evidence">
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">One descriptor, many consumers</p>
@@ -323,7 +567,7 @@ Value Error: WeatherService.getWeather(location, unit, days)
     </section>
 
     <!-- ============ BEYOND DECORATORS ============ -->
-    <section class="section section-alt" id="functional">
+    <section class="section" id="functional">
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">Beyond the decorator</p>
@@ -359,10 +603,11 @@ toolSchemaFrom({ name: 'book', params });
           <article class="card reveal">
             <span class="num">ZERO CLASSES</span>
             <h3><code>contract(spec, fn)</code></h3>
-            <p>The functional twin of <code>@Contract</code>, <code>@Requires</code>, <code>@Ensures</code> and <code>@Returns</code>. It's async-aware and runs the same oracles.</p>
+            <p>The functional twin of <code>@Contract</code>, <code>@Requires</code>, <code>@Ensures</code> and <code>@Returns</code>. <code>params</code> is its signature, one typed slot per parameter. It's async-aware and runs the same oracles.</p>
             <figure class="code"><pre data-lang="ts">
 const score = contract(
-  { returns: NumberContracts.Between(0, 100) },
+  { params: [NumberContracts.Finite()],
+    returns: NumberContracts.Between(0, 100) },
   async (seed: number) => seed,
 );
 </pre></figure>
@@ -372,7 +617,7 @@ const score = contract(
     </section>
 
     <!-- ============ STATEFUL ============ -->
-    <section class="section" id="stateful">
+    <section class="section section-alt" id="stateful">
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">Design by contract, for stateful objects</p>
@@ -429,7 +674,7 @@ console.log(formatSequenceReport(report));
     </section>
 
     <!-- ============ STATUS ============ -->
-    <section class="section section-alt" id="status">
+    <section class="section" id="status">
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">Honest project status</p>
@@ -443,14 +688,18 @@ console.log(formatSequenceReport(report));
           <button type="button" data-filter="next" aria-pressed="false">Next</button>
         </div>
         <ul class="status-list" id="statusList">
-          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Constraint vocabulary</strong><span>Numeric, string (lengths in code points, literal text, named formats), <code>@OneOf</code>/<code>@Const</code>, <code>@ArrayOf</code>, <code>@Dictionary</code>, <code>@Shape</code>, <code>Fields</code>, <code>@Nullable</code>, dates, timestamps and durations (<code>TimeContracts</code>), plus <code>defineConstraint</code> for your own.</span></div></li>
-          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Exact objects</strong><span><code>Fields(fields, {extra: 'reject'})</code> refuses an undeclared key at its path and emits <code>additionalProperties: false</code>. The default stays open.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Constraint vocabulary</strong><span>Numeric, string (lengths in code points, literal text, named formats), <code>@OneOf</code>/<code>@Const</code>, <code>@ArrayOf</code>, <code>@Dictionary</code>, <code>@Shape</code>, <code>Fields</code>, <code>@Nullable</code>, dates, timestamps and durations (<code>TimeContracts</code>), plus <code>defineConstraint</code> for your own. <code>@Defined()</code> / <code>Contracts.defined()</code> types a value adorn can't type further, and <code>Contracts.func()</code> a function.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Strict by default</strong><span><code>Fields</code> and <code>@Shape</code> are exact: an undeclared key is refused at its path, and the schema emits <code>additionalProperties: false</code>. <code>{extra: 'allow'}</code> opens one object. Every parameter of a contracted method is typed, and a call past the typed signature is refused (<code>extraArgs: 'allow'</code> opts out).</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Inheritance</strong><span>Field and method-parameter contracts are inherited. A subclass can strengthen a contract but never weaken it.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Pre- and postconditions</strong><span><code>@Requires</code>, <code>@EnabledWhen</code>, <code>@Ensures</code> (with <code>old</code> pre-state capture), and the reified, projectable <code>@Returns</code>. A <code>@Requires</code> or <code>@Ensures</code> clause can be a relation written as data (<code>RelationContracts</code>, <code>TimeContracts</code>), with a normal form to compare reworded clauses.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Refusals as data</strong><span><code>contract.checked</code> returns each call's verdict instead of throwing; <code>rejectedBy</code> names the inner rule that refused, and <code>numericBoundOf</code> reads a bound refusal.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Five in-core projections</strong><span>Docs, JSON Schema, LLM tool schema (including OpenAI strict mode), observability, and privacy review.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Safe-by-default redaction</strong><span><code>@Sensitive</code> / <code>@Telemetry</code>, plus a build-time sensitive-flow detector (<code>adorn check</code>).</span></div></li>
-          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Add-ons as subpath exports</strong><span><code>adorn/test</code> (fuzzing, including <code>fuzzSequence</code>) and <code>adorn/otel</code>, each behind an optional peer.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Tests from the contract</strong><span><code>fuzzMethod</code>, <code>fuzzFunction</code>, <code>fuzzClass</code> and the stateful <code>fuzzSequence</code>, with boundary candidates from a clause's literals, implication premise counts and an opt-in determinism check.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Contract diff</strong><span><code>contractDiff</code> and <code>contractSnapshot</code> answer whether a change is breaking, position by position, with a checked witness for every breaking answer. <code>fragmentImplies</code> compares two descriptors.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Verdict vectors</strong><span>Band and relation semantics as language-neutral data, run through the decorator weave, <code>contract()</code> and <code>contract.checked</code>, which must agree.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Add-ons as subpath exports</strong><span><code>adorn/test</code> and <code>adorn/otel</code>, each behind an optional peer.</span></div></li>
+          <li data-status="rough"><span class="pill warn">rough</span><div><strong>0.4 is a breaking upgrade</strong><span>Exact objects, typed parameters and the signature check refuse code 0.3 accepted, and stored 0.3 <code>fields</code> JSON now reads as exact. Each breaking entry in the <a href="https://github.com/natwhite/adorn/blob/master/CHANGELOG.md">changelog</a> carries its migration line.</span></div></li>
           <li data-status="rough"><span class="pill warn">rough</span><div><strong>Parameter names come from <code>toString()</code></strong><span>Minification degrades names in docs and schemas, though enforcement and every projection degrade together.</span></div></li>
           <li data-status="rough"><span class="pill warn">rough</span><div><strong>Closures can't be projected</strong><span>Closures in <code>@Requires</code>, <code>@Ensures</code> and <code>@EnabledWhen</code> are enforced but invisible to docs and schema. A relation clause shows in docs and round-trips through JSON, though not JSON Schema.</span></div></li>
           <li data-status="rough"><span class="pill warn">rough</span><div><strong>No constructor-parameter decorators yet</strong><span>Validate at construction with a <code>@Validate()</code> static factory instead.</span></div></li>
@@ -468,6 +717,7 @@ console.log(formatSequenceReport(report));
               <li>you validate untrusted input at an HTTP or queue boundary</li>
               <li>you want docs and privacy reviews that can't go stale</li>
               <li>you want property-based tests derived from contracts you already wrote</li>
+              <li>you want CI to tell you when a contract change breaks callers</li>
               <li>you expose methods as LLM tools and need the schema and validation to agree</li>
             </ul>
           </div>
@@ -485,7 +735,7 @@ console.log(formatSequenceReport(report));
     </section>
 
     <!-- ============ LEARN ============ -->
-    <section class="section" id="learn">
+    <section class="section section-alt" id="learn">
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">Learn</p>
@@ -502,7 +752,7 @@ console.log(formatSequenceReport(report));
       </div>
     </section>
 
-    <section class="section section-alt cta-band">
+    <section class="section cta-band">
       <div class="container">
         <h2>Write the contract once.</h2>
         <p class="lede">The validator, the docs, the tests and the tool schema all follow from it.</p>
