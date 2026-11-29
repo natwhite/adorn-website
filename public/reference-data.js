@@ -6,8 +6,8 @@
 // something that no longer exists. That keeps the index from drifting from the library.
 window.ADORN_REFERENCE = [
   // ---- Installation ----
-  { name: 'Contract', module: 'adorn', cat: 'install', sig: "@Contract({extraArgs?: 'refuse' | 'allow'})", desc: 'Class decorator. Installs enforcement on every contracted method and field, and registers the class for every projection. Required: constraints without it do nothing. Every parameter of an installed method must be typed, and a call past its typed signature is refused unless extraArgs is allow (options type ContractOptions, values type ExtraArgs).' },
-  { name: 'Validate', module: 'adorn', cat: 'install', sig: "@Validate({extraArgs?: 'refuse' | 'allow'})", desc: 'Per-method alternative to @Contract(). Order-sensitive: decorators it should see must sit below it, and a clause or parameter decorator written above it throws at declaration.' },
+  { name: 'Contract', module: 'adorn', cat: 'install', sig: "@Contract({extraArgs?: 'refuse' | 'allow', trust?: 'guard' | 'assert'})", desc: 'Class decorator. Installs enforcement on every contracted method and field, and registers the class for every projection. Required: constraints without it do nothing. Every parameter of an installed method must be typed, and a call past its typed signature is refused unless extraArgs is allow. trust classifies the input checks it installs (guard: enforced in production; assert: an internal self-check), defaulting to the process-wide default (guard unless changed with setDefaultTrust); postconditions are always assert (options type ContractOptions, values type ExtraArgs).' },
+  { name: 'Validate', module: 'adorn', cat: 'install', sig: "@Validate({extraArgs?: 'refuse' | 'allow', trust?: 'guard' | 'assert'})", desc: 'Per-method alternative to @Contract(). Order-sensitive: decorators it should see must sit below it, and a clause or parameter decorator written above it throws at declaration.' },
 
   // ---- Numeric constraints ----
   { name: 'GreaterThan', module: 'adorn', cat: 'constraint', sig: '@GreaterThan(n)', desc: 'Exclusive lower bound → {exclusiveMinimum: n}.' },

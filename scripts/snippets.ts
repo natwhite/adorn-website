@@ -1,18 +1,27 @@
 // Generates the "derived artifact" outputs shown on the homepage from the REAL library, so the site
 // never displays a hand-written schema that could drift from what adorn actually emits.
 //
-//   npm run snippets   (runs ../adorn's ts-node against ../adorn/dist; writes
-//   public/assets/snippets.json)
+//   npm run snippets   (runs $ADORN_DIR's ts-node against $ADORN_DIR/dist, ADORN_DIR defaulting to
+//   ../adorn; writes public/assets/snippets.json)
+//
+// The library is loaded at run time from ADORN_DIR (set to an absolute path by run-snippets.mjs), so
+// pointing ADORN_DIR at a release build renders that release, never whatever ../adorn's master holds.
+// The `typeof import(...)` paths below are for editor types only; they are erased under --transpile-only.
 import {writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {
+
+const adornDir = resolve(process.env.ADORN_DIR ?? resolve(__dirname, '../../adorn'));
+const load = <T>(sub: string): T => require(resolve(adornDir, 'dist', sub));
+
+const {
     Contract, Describe, NotEmpty, OneOf, GreaterThanEqual, LessThanEqual,
-    contract, Contracts, RelationContracts as R, setContractDiagnosticsEnabled, setValueDisclosure,
-} from '../../adorn/dist/index';
-import {toolSchemaForMethod, documentClass, renderMarkdown} from '../../adorn/dist/schema';
-import {telemetryForClass, serializeTelemetry} from '../../adorn/dist/privacy';
-import {contractDiff, contractSnapshot} from '../../adorn/dist/introspection';
-import {fuzzFunction, fuzzMethod, formatFuzzReport} from '../../adorn/dist/addons/test/index';
+    contract, Contracts, RelationContracts: R, setContractDiagnosticsEnabled, setValueDisclosure,
+} = load<typeof import('../../adorn/dist/index')>('index');
+const {toolSchemaForMethod, documentClass, renderMarkdown} = load<typeof import('../../adorn/dist/schema')>('schema');
+const {telemetryForClass, serializeTelemetry} = load<typeof import('../../adorn/dist/privacy')>('privacy');
+const {contractDiff, contractSnapshot} = load<typeof import('../../adorn/dist/introspection')>('introspection');
+const {fuzzFunction, fuzzMethod, formatFuzzReport} =
+    load<typeof import('../../adorn/dist/addons/test/index')>('addons/test/index');
 
 setContractDiagnosticsEnabled(false);
 

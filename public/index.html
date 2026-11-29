@@ -248,8 +248,8 @@ Warnings:
           <p>
             You've already written down what the inputs must satisfy and what the result must promise.
             <code>adorn/test</code> turns that same declaration into property-based tests, so the test can't
-            drift from the check it exercises. When a body breaks its own promise, you get a counterexample
-            rather than a passing suite.
+            drift from the check it exercises. When a generated input makes a body break its own promise, the
+            run finds a counterexample instead of a passing suite.
           </p>
         </div>
 
@@ -280,9 +280,12 @@ export const monthlyBill = contract(
 <pre data-lang="ts">
 import { setValueDisclosure } from 'adorn';
 import { fuzzFunction, formatFuzzReport } from 'adorn/test';
+import { monthlyBill } from './billing';
 
 setValueDisclosure('all'); // local run: show the counterexample, redacted by default
-console.log(formatFuzzReport(fuzzFunction(monthlyBill, { seed: 42 })));
+const report = fuzzFunction(monthlyBill, { seed: 42 });
+console.log(formatFuzzReport(report));
+if (!report.passed) throw new Error('monthlyBill broke its contract'); // ◆ fail the run
 </pre>
           </figure>
         </div>
@@ -385,19 +388,30 @@ Warnings:
         <div class="compare">
           <div class="grid">
             <figure class="code reveal">
+            <div class="code-head"><span>snapshot.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { writeFileSync } from 'node:fs';
+import { contractSnapshot } from 'adorn/introspection';
+import { monthlyBill } from './billing';
+
+// Run once per release: keep the shipped contract with the release, as JSON.
+writeFileSync('contracts/monthlyBill.json', JSON.stringify(contractSnapshot(monthlyBill), null, 2));
+</pre>
+            </figure>
+            <figure class="code reveal">
             <div class="code-head"><span>contracts.test.ts</span><button class="copy" type="button">copy</button></div>
 <pre data-lang="ts">
-import { readFileSync, writeFileSync } from 'node:fs';
-import { contractDiff, contractSnapshot } from 'adorn/introspection';
+import { readFileSync } from 'node:fs';
+import { contractDiff } from 'adorn/introspection';
+import { monthlyBill } from './billing';
 
-// At release: keep the contract with the release, as JSON.
-writeFileSync('contracts/monthlyBill.json', JSON.stringify(contractSnapshot(monthlyBill)));
-
-// The next version caps calls at 50 000 and lets a credit
-// take the bill below 0 (returns: Contracts.number.finite()).
+// Every CI run: diff the contract stored at the last release against the current code.
+// The output shown is after a change to billing.ts: calls capped at 50 000, and
+// returns: Contracts.number.finite(), so a credit can take the bill below 0.
 const shipped = JSON.parse(readFileSync('contracts/monthlyBill.json', 'utf8'));
 const diff = contractDiff(shipped, monthlyBill);
-if (diff.verdict === 'breaking') process.exitCode = 1; // ◆
+console.log(JSON.stringify(diff, null, 2));
+if (diff.verdict === 'breaking') throw new Error('monthlyBill: breaking contract change'); // ◆ fail CI
 </pre>
             </figure>
             <div class="callout reveal" style="margin:0">
@@ -406,7 +420,7 @@ if (diff.verdict === 'breaking') process.exitCode = 1; // ◆
             </div>
           </div>
           <figure class="code reveal">
-            <div class="code-head"><span>diff</span><button class="copy" type="button">copy</button></div>
+            <div class="code-head"><span>contracts.test.ts output, after the change</span><button class="copy" type="button">copy</button></div>
 <pre data-lang="json">
 {
   "verdict": "breaking",

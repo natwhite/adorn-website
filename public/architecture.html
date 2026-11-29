@@ -366,7 +366,7 @@ const parameters = toolSchemaFrom({
             source. A snapshot records the signature (<code>arity</code>, <code>extraArgs</code>), and a
             decorated method's snapshot is read from what its installer recorded when it built the wrapper,
             including its <code>trust</code>: a move from stripped <code>assert</code> input checks to enforced
-            ones is itself a breaking change.
+            ones is breaking (with a witness call) or <code>unknown</code>.
           </p>
         </section>
 

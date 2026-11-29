@@ -12,6 +12,7 @@ const r = spawnSync('npx', ['ts-node', '-P', 'tsconfig.json', '--transpile-only'
     cwd: adornDir,
     stdio: 'inherit',
     shell: process.platform === 'win32',
-    env: {...process.env, TS_NODE_COMPILER_OPTIONS: JSON.stringify({importHelpers: false})},
+    // ADORN_DIR is passed on absolute, so snippets.ts loads the same library this cwd belongs to.
+    env: {...process.env, ADORN_DIR: adornDir, TS_NODE_COMPILER_OPTIONS: JSON.stringify({importHelpers: false})},
 });
 process.exit(r.status ?? 1);
