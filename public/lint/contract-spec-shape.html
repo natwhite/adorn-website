@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>adorn/contract-spec-shape | adorn lint rule ADN0502</title>
+  <meta name="description" content="adorn/contract-spec-shape (ADN0502): contract() params are typed slots matching the function.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/lint/contract-spec-shape">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference.html">Reference</a>
+        <a href="/lint/" aria-current="page">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Lint rule · ADN0502</p>
+        <h1><code>adorn/contract-spec-shape</code></h1>
+        <p class="lede">contract() params are typed slots matching the function.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#reports">What it reports</a></li>
+          <li><a href="#why">Why</a></li>
+          <li><a href="#examples">Examples</a></li>
+          <li><a href="#details">Details</a></li>
+          
+          <li><a href="#messages">Messages</a></li>
+          <li><a href="/lint/">All rules</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <section id="reports">
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>Id</th><td><code>ADN0502</code>, the prefix of every message</td></tr>
+                <tr><th><code>recommended</code></th><td><span class="pill bad">error</span></td></tr>
+                <tr><th><code>strict</code></th><td><span class="pill bad">error</span></td></tr>
+                <tr><th>Fixable</th><td>no</td></tr>
+                <tr><th>Needs type information</th><td>no: it also runs in an untyped config</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h2>What it reports</h2>
+          <p>A <code>contract()</code> or <code>contract.checked()</code> spec whose <code>params</code> slot is <code>null</code>, <code>undefined</code>, a hole, a closure or a bare array; a required slot after an optional one; a function with more parameters than slots (unless <code>extraArgs: 'allow'</code>); and a TypeScript-optional or defaulted parameter on a required slot.</p>
+        </section>
+
+        <section id="why">
+          <h2>Why</h2>
+          <p><code>params</code> is the function's signature, one typed slot per parameter (DEC-115, DEC-118). Each of these shapes is refused when the spec is declared, or leaves a parameter no call can reach: a parameter with no slot is past the signature, so every call passing it is refused, and a default on a required slot can never apply.</p>
+        </section>
+
+        <section id="examples">
+          <h2>Examples</h2>
+          <h3>Reported</h3>
+          <figure class="code"><div class="code-head"><span>reported by adorn/contract-spec-shape</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, NumberContracts as N } from 'adorn';
+
+export const add = contract(
+    { params: [N.Finite()] },
+    (x: number, y: number) =&gt; x + y,     // y has no slot
+);
+</pre></figure>
+          <h3>Accepted</h3>
+          <figure class="code"><div class="code-head"><span>accepted</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, NumberContracts as N } from 'adorn';
+
+export const add = contract(
+    { params: [N.Finite(), { descriptor: N.Finite(), optional: true }] },
+    (x: number, y = 0) =&gt; x + y,
+);
+</pre></figure>
+        </section>
+
+        <section id="details">
+          <h2>Details</h2>
+          <p>More slots than parameters is not reported: every slot is still checked, and it is how a version keeps validating a trailing input it no longer reads. A stack at one position is <code>{descriptor: [a, b]}</code>. For a value adorn can't type, use <code>Contracts.defined()</code>.</p>
+          <p>To keep a finding on purpose, disable it with a reason, which <a href="/lint/justify-opt-out"><code>justify-opt-out</code></a> checks: <code>// eslint-disable-next-line adorn/contract-spec-shape -- &lt;why&gt;</code>.</p>
+        </section>
+
+        <section id="messages">
+          <h2>Messages</h2>
+          <p>The text ESLint prints, read from the rule itself. <code>{{…}}</code> is filled in for each finding.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Message id</th><th>Text</th></tr></thead>
+              <tbody>
+                <tr><td><code>nullSlot</code></td><td>[ADN0502] params[{{i}}] is null: every slot is typed (DEC-118). Use a descriptor, Contracts.defined() for any value, or {descriptor: Contracts.defined(), optional: true} for the old meaning.</td></tr>
+                <tr><td><code>hole</code></td><td>[ADN0502] params[{{i}}] is a hole: every slot is typed (DEC-118).</td></tr>
+                <tr><td><code>undefinedSlot</code></td><td>[ADN0502] params[{{i}}] is undefined: every slot is typed (DEC-118).</td></tr>
+                <tr><td><code>closureSlot</code></td><td>[ADN0502] params[{{i}}] is a closure, not a descriptor (DEC-118). Wrap a check with defineConstraint, or use a descriptor.</td></tr>
+                <tr><td><code>bareStack</code></td><td>[ADN0502] params[{{i}}] is a bare array; a stack is {descriptor: [a, b]} (DEC-118).</td></tr>
+                <tr><td><code>requiredAfterOptional</code></td><td>[ADN0502] params[{{i}}] is required but follows the optional params[{{j}}]: a caller can omit only trailing arguments (DEC-118).</td></tr>
+                <tr><td><code>short</code></td><td>[ADN0502] The function declares {{n}} parameters but params has {{m}} slots, so every call passing the others is refused (DEC-115). Give each parameter a slot, or pass extraArgs: 'allow'.</td></tr>
+                <tr><td><code>optionalMismatch</code></td><td>[ADN0502] Parameter '{{name}}' is optional in TypeScript but params[{{i}}] is a required slot, so its default can never apply. Make the slot {descriptor, optional: true}.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><a href="/lint/">All rules</a> · <a href="https://github.com/natwhite/adorn/blob/master/docs/add-ons.md#adorneslint--build-time-contract-lint">the adorn/eslint guide</a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference.html">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

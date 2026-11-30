@@ -27,13 +27,14 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="adorn home">
         <img class="logo-mark" src="assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.4</span>
+        adorn <span class="logo-version">0.5</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="index.html" aria-current="page">Overview</a>
         <a href="playground.html">Playground</a>
         <a href="architecture.html">Architecture</a>
         <a href="reference.html">Reference</a>
+        <a href="lint/">Lint</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
@@ -72,9 +73,10 @@
               <a class="button ghost" href="playground.html">Try it in the browser</a>
             </div>
             <p class="status-note">
-              <strong>0.4, pre-1.0, MIT.</strong> Strict by default: objects are exact, every parameter is typed,
-              and a call past the signature is refused. The only runtime dependency is <code>tslib</code>. It's
-              backed by a large test suite, and the public surface is pinned by a test so it can't drift unnoticed.
+              <strong>0.5, pre-1.0, MIT.</strong> Strict by default: objects are exact, every parameter is typed,
+              and a call past the signature is refused, constructors included. A typed lint catches contract
+              mistakes in the editor. The only runtime dependency is <code>tslib</code>. It's backed by a large
+              test suite, and the public surface is pinned by a test so it can't drift unnoticed.
             </p>
           </div>
 
@@ -85,9 +87,9 @@
 @Contract()
 class WeatherService {
     getWeather(
-        @Describe('the city to look up') @NotEmpty() location: string,
-        @OneOf(['celsius', 'fahrenheit']) unit: string,
-        @GreaterThanEqual(1) @LessThanEqual(7) days: number, // ◆
+        @Name('location') @Describe('the city to look up') @NotEmpty() location: string,
+        @Name('unit') @OneOf(['celsius', 'fahrenheit']) unit: string,
+        @Name('days') @GreaterThanEqual(1) @LessThanEqual(7) days: number, // ◆
     ): string { /* the body only ever sees valid arguments */ }
 }
 </pre>
@@ -350,7 +352,7 @@ Warnings:
           <article class="card reveal">
             <span class="num">SOUND</span>
             <h3>Generate soundly, or decline</h3>
-            <p>Every generated input satisfies the parameter's descriptors and the precondition, boundary candidates included. A descriptor the fuzzer can't generate for is declined and named in the report, never guessed at.</p>
+            <p>Every generated input satisfies the parameter's descriptors and the precondition, boundary candidates included. Named formats, literal text and timestamps are built from their own definitions. A descriptor the fuzzer can't generate for is declined and named in the report, never guessed at.</p>
           </article>
           <article class="card reveal">
             <span class="num">HONEST</span>
@@ -370,7 +372,7 @@ Warnings:
           <article class="card reveal">
             <span class="num">STATEFUL</span>
             <h3>Sequences, not just calls</h3>
-            <p><code>fuzzSequence</code> drives generated call sequences against one evolving object, skips calls its guards don't enable, and re-checks every invariant after each step. <a href="#stateful">See it below</a>.</p>
+            <p><code>fuzzSequence</code> drives generated call sequences against one evolving object, built from generated arguments to its own constructor contract, skips calls its guards don't enable, and re-checks every invariant after each step. <a href="#stateful">See it below</a>.</p>
           </article>
         </div>
 
@@ -381,8 +383,9 @@ Warnings:
             <code>contractSnapshot</code> turns a contract into plain JSON you can keep with a release.
             <code>contractDiff</code> compares it with the current code, position by position: accepting less
             or promising less is breaking, and every breaking answer carries a witness call that was run
-            through the real checks of both versions. What it can't prove, it reports as <code>unknown</code>
-            with the reason.
+            through the real checks of both versions. Renaming a declared parameter is breaking too, for a
+            caller that sends arguments by name, as a model calling a tool does. What it can't prove, it
+            reports as <code>unknown</code> with the reason.
           </p>
         </div>
         <div class="compare">
@@ -471,6 +474,39 @@ if (diff.verdict === 'breaking') throw new Error('monthlyBill: breaking contract
             See <a href="https://github.com/natwhite/adorn/blob/master/test/vectors/verdict.json">test/vectors/verdict.json</a>.
           </p>
         </div>
+
+        <div class="section-head reveal" style="margin-top:3rem">
+          <p class="eyebrow">Contract mistakes, caught at build time</p>
+          <h3 style="font-size:1.5rem">The lint reads the contract before it runs.</h3>
+          <p>
+            Some contract mistakes only show at runtime, or not at all: a parameter with no type, a clause
+            above <code>@Validate()</code> that is never enforced, constraints on a class nothing installs.
+            <code>adorn/eslint</code> is a typed typescript-eslint plugin that reports them in the editor and
+            in CI, with the same <code>ADN</code> id the runtime's warning for that problem carries.
+          </p>
+        </div>
+        <div class="grid grid-2">
+          <figure class="code reveal">
+            <div class="code-head"><span>eslint.config.mjs</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="js">
+import tseslint from 'typescript-eslint';
+import adorn from 'adorn/eslint';
+
+export default tseslint.config(
+    ...tseslint.configs.recommended,
+    { languageOptions: { parserOptions: { projectService: true } } },
+    adorn.configs.recommended, // ◆ or strict, or ...adorn.boundary(['src/tools/**'])
+);
+</pre>
+          </figure>
+          <figure class="code reveal">
+            <div class="code-head"><span>the hero's method with @OneOf removed from unit</span></div>
+<pre data-lang="bash">
+[ADN0001] Parameter 'unit' of contracted method 'getWeather' has no type-bearing decorator, so it is past the signature and a call passing it is refused (DEC-119). Type it (a constraint, or @Defined() for any value; with @Optional() if it may be absent).
+</pre>
+          </figure>
+        </div>
+        <p class="reveal" style="margin-top:1rem">An opt-out of a strict default says why, in an <code>// adorn-allow: &lt;reason&gt;</code> comment the lint checks and the contract never stores. <a href="lint/">Every rule, with examples</a>.</p>
       </div>
     </section>
 
@@ -672,15 +708,18 @@ class Wallet {
 <pre data-lang="ts">
 import { fuzzSequence, formatSequenceReport } from 'adorn/test';
 
-const report = fuzzSequence(Wallet, {
-    subject: () => new Wallet(),
-});
+// No subject needed: the start state comes from Wallet's own constructor.
+const report = fuzzSequence(Wallet, {});
 console.log(formatSequenceReport(report));
 </pre>
             </figure>
             <div class="callout reveal">
               <strong>What a clean run means</strong>
               <p>No generated sequence broke an invariant or a postcondition, which isn't the same as "correct". The tester samples rather than proves, and its report says so. A guard that <em>throws</em> instead of returning <code>false</code> is reported as a defect.</p>
+            </div>
+            <div class="callout reveal">
+              <strong>Construction is part of the contract</strong>
+              <p>A constructor takes the same parameter decorators as a method, and <code>@Requires</code> / <code>@Ensures</code> on the class. At the end of construction, every required field contract must hold: a contracted class whose constructor leaves a required field unset fails with an <code>Invariant Error</code> naming the field. A field a plain subclass sets after <code>super()</code> is accepted, and its value is still checked on assignment. The fuzzers build their receivers from that contract, and report a constructor that crashes or breaks an invariant. <a href="reference.html#constructors">Constructor contracts</a>.</p>
             </div>
           </div>
         </div>
@@ -704,23 +743,26 @@ console.log(formatSequenceReport(report));
         <ul class="status-list" id="statusList">
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Constraint vocabulary</strong><span>Numeric, string (lengths in code points, literal text, named formats), <code>@OneOf</code>/<code>@Const</code>, <code>@ArrayOf</code>, <code>@Dictionary</code>, <code>@Shape</code>, <code>Fields</code>, <code>@Nullable</code>, dates, timestamps and durations (<code>TimeContracts</code>), plus <code>defineConstraint</code> for your own. <code>@Defined()</code> / <code>Contracts.defined()</code> types a value adorn can't type further, and <code>Contracts.func()</code> a function.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Strict by default</strong><span><code>Fields</code> and <code>@Shape</code> are exact: an undeclared key is refused at its path, and the schema emits <code>additionalProperties: false</code>. <code>{extra: 'allow'}</code> opens one object. Every parameter of a contracted method is typed, and a call past the typed signature is refused (<code>extraArgs: 'allow'</code> opts out).</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Constructor contracts</strong><span>Constructor parameters take the same decorators as a method's, with <code>@Requires</code> / <code>@Ensures</code> on the class or the <code>construction</code> spec as data. The class actually constructed must establish every required field contract by the end of construction, under <code>useDefineForClassFields</code> too; a field a plain subclass sets after <code>super()</code> is accepted and still checked on assignment. The constructor appears in the snapshot, the tool schema, the JSON Schema and the docs.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Declared parameter names</strong><span><code>@Name</code>, or a slot's <code>name</code>, keys the tool schema, the snapshot and the OpenTelemetry attribute, and survives minification. A name read from the source only labels. <code>contractDiff</code> reports a rename as breaking for named callers.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Inheritance</strong><span>Field and method-parameter contracts are inherited. A subclass can strengthen a contract but never weaken it.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Pre- and postconditions</strong><span><code>@Requires</code>, <code>@EnabledWhen</code>, <code>@Ensures</code> (with <code>old</code> pre-state capture), and the reified, projectable <code>@Returns</code>. A <code>@Requires</code> or <code>@Ensures</code> clause can be a relation written as data (<code>RelationContracts</code>, <code>TimeContracts</code>), with a normal form to compare reworded clauses.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Refusals as data</strong><span><code>contract.checked</code> returns each call's verdict instead of throwing; <code>rejectedBy</code> names the inner rule that refused, and <code>numericBoundOf</code> reads a bound refusal.</span></div></li>
-          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Five in-core projections</strong><span>Docs, JSON Schema, LLM tool schema (including OpenAI strict mode), observability, and privacy review.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Five in-core projections</strong><span>Docs, JSON Schema, LLM tool schema (for a method, a constructor or a <code>contract()</code> function, including OpenAI strict mode), observability, and privacy review.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Safe-by-default redaction</strong><span><code>@Sensitive</code> / <code>@Telemetry</code>, plus a build-time sensitive-flow detector (<code>adorn check</code>).</span></div></li>
-          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Tests from the contract</strong><span><code>fuzzMethod</code>, <code>fuzzFunction</code>, <code>fuzzClass</code> and the stateful <code>fuzzSequence</code>, with boundary candidates from a clause's literals, implication premise counts and an opt-in determinism check.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Tests from the contract</strong><span><code>fuzzMethod</code>, <code>fuzzFunction</code>, <code>fuzzClass</code> and the stateful <code>fuzzSequence</code>, with boundary candidates from a clause's literals, implication premise counts and an opt-in determinism check. Named formats, literal text and time values generate, and receivers are built from the constructor contract.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Contract diff</strong><span><code>contractDiff</code> and <code>contractSnapshot</code> answer whether a change is breaking, position by position, with a checked witness for every breaking answer. <code>fragmentImplies</code> compares two descriptors.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Verdict vectors</strong><span>Band and relation semantics as language-neutral data, run through the decorator weave, <code>contract()</code> and <code>contract.checked</code>, which must agree.</span></div></li>
-          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Add-ons as subpath exports</strong><span><code>adorn/test</code> and <code>adorn/otel</code>, each behind an optional peer.</span></div></li>
-          <li data-status="rough"><span class="pill warn">rough</span><div><strong>0.4 is a breaking upgrade</strong><span>Exact objects, typed parameters and the signature check refuse code 0.3 accepted, and stored 0.3 <code>fields</code> JSON now reads as exact. Each breaking entry in the <a href="https://github.com/natwhite/adorn/blob/master/CHANGELOG.md">changelog</a> carries its migration line.</span></div></li>
-          <li data-status="rough"><span class="pill warn">rough</span><div><strong>Parameter names come from <code>toString()</code></strong><span>Minification degrades names in docs and schemas, though enforcement and every projection degrade together.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Build-time contract lint</strong><span><code>adorn/eslint</code>: typed rules that move runtime refusals and unenforced contracts to the editor, with <code>recommended</code>, <code>strict</code> and <code>boundary(globs)</code> presets, <code>adorn-allow</code> reasons for opt-outs, and <code>ADN</code> ids shared with the runtime's diagnostic codes. <a href="lint/">The rules</a>.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Add-ons as subpath exports</strong><span><code>adorn/test</code>, <code>adorn/otel</code> and <code>adorn/eslint</code>, each behind optional peers.</span></div></li>
+          <li data-status="rough"><span class="pill warn">rough</span><div><strong>0.5 is a breaking upgrade</strong><span>A tool schema needs <code>@Name</code> on every parameter, OpenTelemetry attributes key on declared names, <code>@Telemetry</code> takes no name, and <code>@Contract()</code> may return a validating subclass that refuses a construction leaving a required field unset. Each breaking entry in the <a href="https://github.com/natwhite/adorn/blob/master/CHANGELOG.md">changelog</a> carries its migration line.</span></div></li>
+          <li data-status="rough"><span class="pill warn">rough</span><div><strong>Names are declared by hand</strong><span>A name read from the source still labels messages and docs, and a minifier renames it. Anything that keys on a name needs <code>@Name</code>, written beside the parameter it names.</span></div></li>
           <li data-status="rough"><span class="pill warn">rough</span><div><strong>Closures can't be projected</strong><span>Closures in <code>@Requires</code>, <code>@Ensures</code> and <code>@EnabledWhen</code> are enforced but invisible to docs and schema. A relation clause shows in docs and round-trips through JSON, though not JSON Schema.</span></div></li>
-          <li data-status="rough"><span class="pill warn">rough</span><div><strong>No constructor-parameter decorators yet</strong><span>Validate at construction with a <code>@Validate()</code> static factory instead.</span></div></li>
+          <li data-status="rough"><span class="pill warn">rough</span><div><strong>Field contracts without <code>@Contract()</code></strong><span>Under <code>useDefineForClassFields</code>, a field declaration shadows adorn's accessor, and only the construction wrapper <code>@Contract()</code> adds can restore it. A class with field contracts and no <code>@Contract()</code> is reported (<code>ADN0509</code>), not fixed.</span></div></li>
           <li data-status="rough"><span class="pill warn">rough</span><div><strong>Legacy decorators only</strong><span>The decorator path needs <code>experimentalDecorators</code> (legacy TypeScript decorators, not the TC39 standard). No runtime metadata required; the descriptor-first path needs no flags.</span></div></li>
           <li data-status="next"><span class="pill accent">next</span><div><strong>TC39 standard decorators adapter</strong><span><code>adorn/standard</code>, recording into the same core model, so the paradigm survives the language's decorator transition.</span></div></li>
-          <li data-status="next"><span class="pill accent">next</span><div><strong>Constructor contracts and object pre-state</strong><span>Invariants established at construction, and postconditions that compare against the receiver's pre-call state. Argument pre-state already ships (<code>capture</code>). Both wait on evidence from real use.</span></div></li>
-          <li data-status="next"><span class="pill accent">next</span><div><strong>Format arbitraries for the fuzzer</strong><span>The fuzzer <em>declines</em> on the named <code>Format(...)</code> strings, literal-text and time descriptors rather than guessing; uuid, date-time, ipv4, email and url already generate.</span></div></li>
+          <li data-status="next"><span class="pill accent">next</span><div><strong>Receiver pre-state and cross-field invariants</strong><span>Postconditions that compare against the receiver's pre-call state, and an invariant relating several fields, checked at construction and after every public method. Argument pre-state already ships (<code>capture</code>). Both wait on evidence from real use.</span></div></li>
+          <li data-status="next"><span class="pill accent">next</span><div><strong>More of the lint</strong><span>A descriptor checked against the parameter's TypeScript type, unsatisfiable stacks and self-refuting defaults reported at build time, and <code>adorn check</code> running the rules without ESLint.</span></div></li>
           <li data-status="next"><span class="pill accent">next</span><div><strong>Add-on ecosystem</strong><span>Resilience, rate-limit, idempotency, cache and policy decorators, deliberately kept out of core.</span></div></li>
         </ul>
 
@@ -732,6 +774,7 @@ console.log(formatSequenceReport(report));
               <li>you want docs and privacy reviews that can't go stale</li>
               <li>you want property-based tests derived from contracts you already wrote</li>
               <li>you want CI to tell you when a contract change breaks callers</li>
+              <li>you want contract mistakes reported in the editor, before the code runs</li>
               <li>you expose methods as LLM tools and need the schema and validation to agree</li>
             </ul>
           </div>
@@ -741,7 +784,7 @@ console.log(formatSequenceReport(report));
               <li>coercion or defaults injection, since adorn rejects and never transforms</li>
               <li>per-request policy: configuration is process-level and set once at startup</li>
               <li>proofs, because the fuzzer samples rather than proves</li>
-              <li>cross-checking against TypeScript types or TS default values</li>
+              <li>a check that a descriptor matches the TypeScript type: the lint compares optionality and defaults, not types</li>
             </ul>
           </div>
         </div>
@@ -785,6 +828,7 @@ console.log(formatSequenceReport(report));
         <a href="index.html">Overview</a>
         <a href="architecture.html">Architecture</a>
         <a href="reference.html">Reference</a>
+        <a href="lint/">Lint rules</a>
         <a href="https://github.com/natwhite/adorn/issues">Issues</a>
         <a href="https://github.com/natwhite/adorn">GitHub</a>
       </nav>

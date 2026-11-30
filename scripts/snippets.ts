@@ -14,7 +14,7 @@ const adornDir = resolve(process.env.ADORN_DIR ?? resolve(__dirname, '../../ador
 const load = <T>(sub: string): T => require(resolve(adornDir, 'dist', sub));
 
 const {
-    Contract, Describe, NotEmpty, OneOf, GreaterThanEqual, LessThanEqual,
+    Contract, Describe, Name, NotEmpty, OneOf, GreaterThanEqual, LessThanEqual,
     contract, Contracts, RelationContracts: R, setContractDiagnosticsEnabled, setValueDisclosure,
 } = load<typeof import('../../adorn/dist/index')>('index');
 const {toolSchemaForMethod, documentClass, renderMarkdown} = load<typeof import('../../adorn/dist/schema')>('schema');
@@ -22,17 +22,19 @@ const {telemetryForClass, serializeTelemetry} = load<typeof import('../../adorn/
 const {contractDiff, contractSnapshot} = load<typeof import('../../adorn/dist/introspection')>('introspection');
 const {fuzzFunction, fuzzMethod, formatFuzzReport} =
     load<typeof import('../../adorn/dist/addons/test/index')>('addons/test/index');
+const {rules: lintRules} = load<typeof import('../../adorn/dist/addons/eslint/index')>('addons/eslint/index');
 
 setContractDiagnosticsEnabled(false);
 
 // The canonical homepage example: a plain contracted method, no @Tool. The tool description is given at
-// the projection call site, as the homepage shows it.
+// the projection call site, as the homepage shows it. @Name declares each parameter's name, which keys the
+// tool schema and survives minification.
 @Contract()
 class WeatherService {
     getWeather(
-        @Describe('the city to look up') @NotEmpty() location: string,
-        @OneOf(['celsius', 'fahrenheit']) unit: string,
-        @GreaterThanEqual(1) @LessThanEqual(7) days: number,
+        @Name('location') @Describe('the city to look up') @NotEmpty() location: string,
+        @Name('unit') @OneOf(['celsius', 'fahrenheit']) unit: string,
+        @Name('days') @GreaterThanEqual(1) @LessThanEqual(7) days: number,
     ): string {
         return `${days}-day forecast for ${location} in ${unit}`;
     }
@@ -83,6 +85,10 @@ const out = {
         fuzzMethod({target: WeatherService, method: 'getWeather', subject: () => new WeatherService(), seed: 7}),
     ),
     fuzzFound,
+    // The homepage lint sample: the rule's own message template, filled for an undecorated 'unit'.
+    lintUntyped: lintRules['typed-parameters'].meta.messages.untyped
+        .replace('{{name}}', 'unit')
+        .replace('{{method}}', 'getWeather'),
     fuzzClean: formatFuzzReport(fuzzFunction(monthlyBill, {seed: 42, determinism: true})),
     contractDiff: JSON.stringify(
         contractDiff(JSON.parse(JSON.stringify(contractSnapshot(monthlyBill))), monthlyBillNext),

@@ -14,7 +14,7 @@
 
   // The npm package name and version. If adorn ever moves (a scope, a rename), change it here only.
   const PKG = 'adorn';
-  const VERSION = '0.4.0';
+  const VERSION = '0.5.0';
 
   // The toolbar note names the installed version from this one constant, so the two can't disagree.
   const versionNote = document.getElementById('sbVersion');
@@ -30,7 +30,7 @@
   // template literals) in the body keeps this source free of backticks so it nests cleanly here.
   const indexTs = [
     "import {",
-    "    Contract, Describe, NotEmpty, OneOf,",
+    "    Contract, Describe, Name, NotEmpty, OneOf,",
     "    GreaterThanEqual, LessThanEqual, Verify, Contracts,",
     "} from 'adorn';",
     "import { toolSchemaForMethod } from 'adorn/schema';",
@@ -38,13 +38,14 @@
     "",
     "// One declaration: the contract. The runtime check, the tests, the JSON Schema,",
     "// the docs and an LLM tool schema are all derived from it, so they can't drift apart.",
-    "// Every parameter of a contracted method is typed by a decorator.",
+    "// Every parameter of a contracted method is typed by a decorator, and @Name declares",
+    "// the name its tool-schema property is keyed by, which survives minification.",
     "@Contract()",
     "class WeatherService {",
     "    getWeather(",
-    "        @Describe('the city to look up') @NotEmpty() location: string,",
-    "        @OneOf(['celsius', 'fahrenheit']) unit: string,",
-    "        @GreaterThanEqual(1) @LessThanEqual(7) days: number,",
+    "        @Name('location') @Describe('the city to look up') @NotEmpty() location: string,",
+    "        @Name('unit') @OneOf(['celsius', 'fahrenheit']) unit: string,",
+    "        @Name('days') @GreaterThanEqual(1) @LessThanEqual(7) days: number,",
     "    ): string {",
     "        // the body only ever sees valid arguments",
     "        return days + '-day forecast for ' + location + ' in ' + unit;",

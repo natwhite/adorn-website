@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>adorn Reference | Guide and API</title>
-  <meta name="description" content="Getting started with adorn, the full constraint vocabulary, signatures, projections, testing, contract diff, configuration, CLI, add-ons, and a searchable index of the public surface.">
+  <meta name="description" content="Getting started with adorn, the full constraint vocabulary, parameter names, constructor contracts, signatures, projections, testing, contract diff, lint, configuration, CLI, add-ons, and a searchable index of the public surface.">
   <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://adorn-ts.dev/reference.html">
@@ -22,13 +22,14 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="adorn home">
         <img class="logo-mark" src="assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.4</span>
+        adorn <span class="logo-version">0.5</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="index.html">Overview</a>
         <a href="playground.html">Playground</a>
         <a href="architecture.html">Architecture</a>
         <a href="reference.html" aria-current="page">Reference</a>
+        <a href="lint/">Lint</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
@@ -49,7 +50,7 @@
       <div class="container">
         <p class="eyebrow">Reference</p>
         <h1>Guide and API</h1>
-        <p class="lede">This page covers installing adorn, the full constraint vocabulary, what each projection emits, the knobs, the CLI and the add-ons. At the end is a searchable index of every runtime export.</p>
+        <p class="lede">This page covers installing adorn, the full constraint vocabulary, parameter names, constructor contracts, what each projection emits, the knobs, the CLI and the add-ons, the build-time lint included. At the end is a searchable index of every runtime export.</p>
       </div>
     </div>
 
@@ -63,6 +64,8 @@
           <li><a href="#markers">Markers</a></li>
           <li><a href="#conditions">Pre/postconditions</a></li>
           <li><a href="#fields">Field contracts</a></li>
+          <li><a href="#constructors">Constructor contracts</a></li>
+          <li><a href="#names">Parameter names</a></li>
           <li><a href="#values">Working with values</a></li>
           <li><a href="#signatures">Signatures</a></li>
           <li><a href="#projections">Projections</a></li>
@@ -91,11 +94,11 @@ npm i adorn
               <thead><tr><th>Entry point</th><th>What it holds</th></tr></thead>
               <tbody>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn</code></td><td>Decorators, the descriptor namespaces and the <code>Contracts</code> facade, <code>contract</code> / <code>contract.checked</code>, <code>Verify</code> / <code>Enforce</code>, <code>defineConstraint</code>, and the configuration setters.</td></tr>
-                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/schema</code></td><td>The projections: <code>toolSchemaForMethod</code>, <code>toolSchemaFrom</code>, <code>schemaForClass</code> and the docs generators.</td></tr>
-                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/introspection</code></td><td>The registry reads, the shared evaluators, <code>normalise</code> / <code>sameNormalForm</code>, and the breaking-change checks <code>contractDiff</code> / <code>contractSnapshot</code> / <code>fragmentImplies</code>.</td></tr>
+                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/schema</code></td><td>The projections: <code>toolSchemaForMethod</code>, <code>toolSchemaForFunction</code>, <code>toolSchemaFrom</code>, <code>schemaForClass</code> and the docs generators.</td></tr>
+                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/introspection</code></td><td>The registry reads, <code>parameterNameOf</code>, the shared evaluators, <code>normalise</code> / <code>sameNormalForm</code>, and the breaking-change checks <code>contractDiff</code> / <code>contractSnapshot</code> / <code>fragmentImplies</code>.</td></tr>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/observe</code></td><td>Observation plumbing: <code>getObservationSink</code>, <code>nextCallId</code>, <code>settle</code>, <code>violationFromCheck</code>, <code>numericBoundOf</code>.</td></tr>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/privacy</code></td><td>The privacy-review projection: <code>telemetryForClass</code>, <code>generateTelemetryReport</code>.</td></tr>
-                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/test</code><br><code style="overflow-wrap:normal">adorn/otel</code></td><td>The <a href="#addons">add-ons</a> (property-based testing and OpenTelemetry), each behind an optional peer dependency.</td></tr>
+                <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/test</code><br><code style="overflow-wrap:normal">adorn/otel</code><br><code style="overflow-wrap:normal">adorn/eslint</code></td><td>The <a href="#addons">add-ons</a> (property-based testing, OpenTelemetry, and the build-time <a href="lint/">contract lint</a>), each behind an optional peer dependency.</td></tr>
                 <tr><td style="white-space:nowrap"><code style="overflow-wrap:normal">adorn/package.json</code></td><td>The package manifest, so a consumer can record which adorn it ran: <code>require('adorn/package.json').version</code>.</td></tr>
               </tbody>
             </table>
@@ -112,16 +115,16 @@ npm i adorn
           <figure class="code"><div class="code-head"><span>weather.ts</span><button class="copy" type="button">copy</button></div>
 <pre data-lang="ts">
 import {
-    Contract, Describe, NotEmpty, OneOf,
+    Contract, Describe, Name, NotEmpty, OneOf,
     GreaterThanEqual, LessThanEqual,
 } from 'adorn';
 
 @Contract()
 export class WeatherService {
     getWeather(
-        @Describe('the city to look up') @NotEmpty() location: string,
-        @OneOf(['celsius', 'fahrenheit']) unit: string,
-        @GreaterThanEqual(1) @LessThanEqual(7) days: number,
+        @Name('location') @Describe('the city to look up') @NotEmpty() location: string,
+        @Name('unit') @OneOf(['celsius', 'fahrenheit']) unit: string,
+        @Name('days') @GreaterThanEqual(1) @LessThanEqual(7) days: number,
     ): string {
         return `${days}-day forecast for ${location} in ${unit}`;
     }
@@ -136,7 +139,7 @@ const weather = new WeatherService();
 weather.getWeather('Lisbon', 'celsius', 3);   // ok — the body runs
 weather.getWeather('Lisbon', 'celsius', 99);  // throws: 'days' must be ≤ 7; the body never runs
 </pre></figure>
-          <p>Every parameter of a contracted method is typed by a decorator that states what it holds: a constraint, or <code>@Defined()</code> for a value adorn can't type further, such as a store or a framework object. An untyped parameter throws a <code>TypeError</code> naming it when the class is installed, and a call that passes more arguments than the signature declares is refused before the body (see <a href="#signatures">Signatures</a>).</p>
+          <p>Every parameter of a contracted method is typed by a decorator that states what it holds: a constraint, or <code>@Defined()</code> for a value adorn can't type further, such as a store or a framework object. An untyped parameter throws a <code>TypeError</code> naming it when the class is installed, and a call that passes more arguments than the signature declares is refused before the body (see <a href="#signatures">Signatures</a>). <code>@Name</code> declares each parameter's name, which keys the tool schema below and survives minification (see <a href="#names">Parameter names</a>).</p>
 
           <h3>5 · Project the same contract</h3>
           <figure class="code"><div class="code-head"><span>projections.ts</span><button class="copy" type="button">copy</button></div>
@@ -229,6 +232,7 @@ Verify.check(items, 'items', [{ id: 1 }, { id: 2, debug: true }]);
               <tbody>
                 <tr><td><code>@Optional()</code></td><td>An absent argument is fine, and the parameter is dropped from the tool schema's <code>required</code>. If any inheritance level requires it, it stays required. It marks a position without typing it, so it sits beside a constraint. On a field, it lets a <code>@Shape</code> key be absent.</td></tr>
                 <tr><td><code>@Default(v)</code></td><td>Publishes <code>{default: v}</code> into the schema and implies <code>@Optional</code>. It does <strong>not</strong> inject the value; the host applies it.</td></tr>
+                <tr><td><code>@Name('…')</code></td><td>The parameter's declared name: the key of its tool-schema property, its snapshot entry and its OpenTelemetry attribute, and its label in messages and docs. See <a href="#names">Parameter names</a>.</td></tr>
                 <tr><td><code>@Describe('…')</code></td><td>The property's <code>description</code>, which the model reads.</td></tr>
                 <tr><td><code>@Tool('…')</code></td><td>The tool's top-level <code>description</code>.</td></tr>
                 <tr><td><code>@Defined()</code></td><td>Not a marker but the loosest type: any value except <code>undefined</code>, for a parameter adorn can't type further (a store, a class instance, a callback). <code>@Optional() @Defined()</code> is any value, or absent. The fuzzer fills such a position from <code>gapFill</code>.</td></tr>
@@ -314,6 +318,87 @@ class Account {
 }
 </pre></figure>
           <p><code>Enforce</code> has a method for every constraint (<code>greaterThan</code>, <code>between</code>, <code>oneOf</code>, <code>uuid</code>, <code>arrayOf</code>, <code>shape</code>, <code>nullable</code> and so on). <code>CreateFieldDecorator(descriptor)</code> wraps any descriptor, including your own. Field contracts are inherited: a subclass can strengthen them but never weaken them.</p>
+          <p>A field contract is checked on every assignment, and on a <code>@Contract()</code> class also once at the end of construction: a required field the constructor never assigned is refused, and an <code>@Optional()</code> one may stay <code>undefined</code> (see <a href="#constructors">Constructor contracts</a>). Only the class actually constructed must establish its required fields: a field a plain (uncontracted) subclass sets after <code>super()</code> is accepted, and its value is still checked on that assignment. That check also covers <code>useDefineForClassFields</code>, the TypeScript default from <code>target: ES2022</code>, under which a field declaration would otherwise shadow adorn's accessor.</p>
+        </section>
+
+        <section id="constructors">
+          <h2>Constructor contracts</h2>
+          <p>A constructor takes the same parameter decorators and markers as a method. <code>@Requires</code> and <code>@Ensures</code> go on the class, written below <code>@Contract()</code>; in a class-level <code>@Ensures</code>, <code>Result()</code> is the new instance. A contracted constructor follows the method rules: every parameter typed, no required parameter after an optional one, and a call past the signature refused unless <code>extraArgs: 'allow'</code>.</p>
+          <figure class="code"><div class="code-head"><span>account.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import {
+    Contract, Enforce, GreaterThanEqual, Name, NotEmpty, Optional, Requires,
+    RelationContracts as R,
+} from 'adorn';
+
+@Contract()
+@Requires(R.LessThanEqual(R.Arg(0), 1_000_000), 'opening at most a million')
+class Account {
+    @Enforce.greaterThanEqual(0) balance: number;
+    @Enforce.notEmpty() owner: string;
+
+    constructor(
+        @Name('opening') @GreaterThanEqual(0) opening: number,
+        @Name('owner') @NotEmpty() owner: string,
+        @Name('note') @Optional() @NotEmpty() note?: string,
+    ) {
+        this.balance = opening;
+        this.owner = owner;
+    }
+}
+
+new Account(10, 'Ada');   // ok
+new Account(-1, 'Ada');   // throws: Account.constructor(opening, owner, note) parameter 'opening' …
+</pre></figure>
+          <p>The checks run in order: the parameters and the signature, <code>@Requires</code>, the constructor body, the field invariant, then <code>@Ensures</code>. The input checks blame the caller; the invariant and <code>@Ensures</code> blame the class. The invariant is its own band, <code>'invariant'</code>: a required field contract the constructor left unestablished is an <code>Invariant Error</code> naming the field, with <code>facts.field</code>.</p>
+          <h3>A validating subclass</h3>
+          <p>When there is something to check at construction (a constructor contract, or an instance field contract on the class or a base), <code>@Contract()</code> returns a validating subclass, and TypeScript binds the class name to it. <code>instanceof</code>, <code>name</code>, <code>length</code>, <code>a.constructor === Class</code> and <code>design:paramtypes</code> are kept, and <code>getContractedClasses()</code> lists the subclass. With nothing to check, the class is returned unchanged.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th><code>@Contract({ construction })</code></th><th>Means</th></tr></thead>
+              <tbody>
+                <tr><td>omitted</td><td>The constructor contract comes from the decorators, if any.</td></tr>
+                <tr><td><code>{ params, requires?, ensures? }</code></td><td>The same contract as data, with <code>contract()</code>'s slot rules. Both forms on one class are refused.</td></tr>
+                <tr><td><code>'none'</code></td><td>Keep the class as written, and give up the end-of-construction field check. Refused when the constructor is contracted.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Every projection reads the constructor as <code>'constructor'</code>: <code>contractSnapshot(Account, 'constructor')</code> to diff it (a new required parameter is breaking, a new optional one compatible), <code>toolSchemaForMethod(Account, 'constructor')</code> for a "create" tool keyed by <code>@Name</code>, a <code>constructor</code> annotation in <code>schemaForClass</code>, and <code>new Account(opening, owner, note)</code> in the generated docs (<code>ClassDoc.construction</code>). The fuzzers build their receivers from it too (see <a href="#addons">Add-ons</a>). A static member named <code>constructor</code> on a <code>@Contract()</code> class is refused.</p>
+        </section>
+
+        <section id="names">
+          <h2>Parameter names</h2>
+          <p>A name read from a function's source text is renamed by a minifier, to different letters in two builds of the same code, so adorn keys nothing on it. <code>@Name('location')</code> on a parameter, or <code>name</code> on a <code>contract()</code> slot, declares the name callers and projections use.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>A declared name keys</th><th>Without one</th></tr></thead>
+              <tbody>
+                <tr><td>The tool-schema property and <code>required</code></td><td><code>toolSchemaForMethod</code> and <code>toolSchemaForFunction</code> throw, naming each position and the fix.</td></tr>
+                <tr><td>The snapshot's <code>name</code>, read by the diff's name band</td><td>No name is recorded, and the name band says nothing.</td></tr>
+                <tr><td>The OpenTelemetry attribute <code>adorn.param.&lt;name&gt;</code></td><td><code>adorn.param.&lt;index&gt;</code>, such as <code>adorn.param.0</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Labels (violation messages, facts, docs and the privacy report) use the declared name, else the one read from the source, else <code>arg{i}</code>. A name matches <code>/^[A-Za-z_][A-Za-z0-9_]*$/</code>, is at most 64 characters, is not <code>__proto__</code>, and is unique within a signature; each rule is checked when the name is declared or installed. <code>@Name</code> is record-only, so the position still needs a type. <code>parameterNameOf(target, key, index)</code> (from <code>adorn/introspection</code>) returns <code>{name, source}</code>, where <code>source</code> is <code>'declared'</code> or <code>'parsed'</code>.</p>
+          <figure class="code"><div class="code-head"><span>a named contract() function, projected as a tool</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, Contracts } from 'adorn';
+import { toolSchemaForFunction } from 'adorn/schema';
+
+const quote = contract(
+    {
+        params: [
+            { descriptor: Contracts.string.notEmpty(), name: 'city' },
+            { descriptor: Contracts.number.between(1, 7), name: 'days', optional: true },
+        ],
+    },
+    function quote(city: string, days?: number) { /* … */ },
+);
+
+toolSchemaForFunction(quote, { description: 'Quote a trip.' });
+// { title: 'quote', properties: { city: {…}, days: {…} }, required: ['city'], additionalProperties: false, … }
+quote('');   // throws: city expected a non-empty string …
+</pre></figure>
         </section>
 
         <section id="values">
@@ -372,6 +457,7 @@ const reply = Verify.check(ObjectContracts.Fields(params), 'args', modelArgs);
                 <tr><td><code>{ descriptor: [a, b] }</code></td><td>A stack at one position, checked in order. A bare array is refused.</td></tr>
                 <tr><td><code>{ descriptor: d, optional: true }</code></td><td>An absent or <code>undefined</code> argument passes; a present value, <code>null</code> included, is checked. A required slot after an optional one is refused.</td></tr>
                 <tr><td><code>Contracts.defined()</code></td><td>Any value except <code>undefined</code>, for a value adorn can't type. <code>{descriptor: Contracts.defined(), optional: true}</code> is any value, absence included.</td></tr>
+                <tr><td><code>{ descriptor: d, name: 'city' }</code></td><td>Declares the parameter's name (with <code>optional</code> too, if needed). See <a href="#names">Parameter names</a>.</td></tr>
               </tbody>
             </table>
           </div>
@@ -399,14 +485,14 @@ class Formatter { /* … */ }
             <table>
               <thead><tr><th>Projection</th><th>One class</th><th>Whole registry</th></tr></thead>
               <tbody>
-                <tr><td>LLM tool schema (prescriptive)</td><td><code>toolSchemaForMethod(Cls, 'm', {provider?, strict?})</code></td><td>n/a</td></tr>
+                <tr><td>LLM tool schema (prescriptive)</td><td><code>toolSchemaForMethod(Cls, 'm', {provider?, strict?})</code>; <code>toolSchemaForFunction(fn)</code> for a <code>contract()</code> function</td><td>n/a</td></tr>
                 <tr><td>JSON Schema 2020-12 (descriptive)</td><td><code>schemaForClass(Cls)</code></td><td><code>generateSchema()</code></td></tr>
                 <tr><td>Markdown docs</td><td><code>renderMarkdown([documentClass(Cls)])</code></td><td><code>generateMarkdown()</code></td></tr>
                 <tr><td>Privacy review</td><td><code>serializeTelemetry(telemetryForClass(Cls))</code></td><td><code>generateTelemetryReport()</code></td></tr>
               </tbody>
             </table>
           </div>
-          <p>The model types (<code>ClassDoc</code>, <code>MethodDoc</code>, <code>ToolSchema</code>, <code>TelemetryReport</code> and so on) are exported so you can type variables that hold them.</p>
+          <p>A tool schema keys each property by the declared name (<code>@Name</code>, or a slot's <code>name</code>), and refuses to build without one. <code>toolSchemaFrom</code> checks its keys by the same rule. The model types (<code>ClassDoc</code>, <code>MethodDoc</code>, <code>ToolSchema</code>, <code>TelemetryReport</code> and so on) are exported so you can type variables that hold them.</p>
         </section>
 
         <section id="config">
@@ -422,6 +508,7 @@ class Formatter { /* … */ }
                 <tr><td><code>disableGuardEnforcement({confirm, reason})</code></td><td>The only way to strip guard contracts.</td></tr>
                 <tr><td><code>setValueDisclosure('none' | 'all')</code></td><td>Shows raw values in adorn's own output, for local debugging only.</td></tr>
                 <tr><td><code>setContractDiagnosticsEnabled(bool)</code></td><td>Dev-mode warnings, such as constraints declared without <code>@Contract()</code>.</td></tr>
+                <tr><td><code>setContractDiagnosticsSink((message, { code }) =&gt; …)</code></td><td>Routes those warnings. Each carries a stable <code>ADN</code> code as data, the id the <a href="lint/#codes">lint rule</a> for the same problem reports.</td></tr>
               </tbody>
             </table>
           </div>
@@ -429,7 +516,7 @@ class Formatter { /* … */ }
 
         <section id="privacy">
           <h2>Privacy</h2>
-          <p>Redaction is on by default and needs no annotation. <code>@Sensitive()</code> on a field, parameter or class vetoes disclosure even under <code>setValueDisclosure('all')</code>. <code>@Telemetry.value()</code>, <code>.redact(strategy)</code> and <code>.result()</code> opt values into the observation path.</p>
+          <p>Redaction is on by default and needs no annotation. <code>@Sensitive()</code> on a field, parameter or class vetoes disclosure even under <code>setValueDisclosure('all')</code>. <code>@Telemetry.value()</code>, <code>.redact(strategy)</code> and <code>.result()</code> opt values into the observation path. None takes a name: declare it with <code>@Name('accountId') @Telemetry.value()</code>, and <code>adorn/otel</code> keys the attribute <code>adorn.param.accountId</code> (without a declared name, <code>adorn.param.&lt;index&gt;</code>).</p>
           <div class="callout warn">
             <strong>A permanent gap</strong>
             <p><code>transfer(ssn: string)</code> has to be marked on the parameter itself. JavaScript's value semantics break the link back to a <code>@Sensitive</code> field once the primitive is passed.</p>
@@ -449,11 +536,11 @@ adorn check  tsconfig.json                       # @Sensitive values reaching an
 
         <section id="addons">
           <h2>Add-ons</h2>
-          <p>Both ship inside the package as subpath exports. Importing the root never loads them, and each one needs its peer dependency only when you use it.</p>
+          <p>All three ship inside the package as subpath exports. Importing the root never loads them, and each one needs its peer dependencies only when you use it.</p>
           <div class="grid grid-2">
             <div class="card">
               <h3><code>adorn/test</code></h3>
-              <p>Needs <code>fast-check</code>. <code>fuzzMethod</code>, <code>fuzzClass</code> and <code>fuzzFunction</code> (each with an async variant) test one unit against its own contract. <code>fuzzSequence</code> tests call sequences on stateful objects. Generated inputs always satisfy the descriptors; a clause that compares an argument with a literal adds that literal and its neighbours as boundary candidates (<code>result.boundaryCandidates</code>); <code>result.premises</code> counts how often each <code>Implies</code> premise held and warns when one never did; and <code>determinism: true</code> re-runs each passing case on a deep clone of its arguments, reporting a difference as a <code>nondeterministic-result</code> finding. A clean result means no counterexample was found, not a proof. <a href="index.html#testing">A worked example</a>.</p>
+              <p>Needs <code>fast-check</code>. <code>fuzzMethod</code>, <code>fuzzClass</code> and <code>fuzzFunction</code> (each with an async variant) test one unit against its own contract. <code>fuzzSequence</code> tests call sequences on stateful objects. Generated inputs always satisfy the descriptors; a clause that compares an argument with a literal adds that literal and its neighbours as boundary candidates (<code>result.boundaryCandidates</code>); <code>result.premises</code> counts how often each <code>Implies</code> premise held and warns when one never did; and <code>determinism: true</code> re-runs each passing case on a deep clone of its arguments, reporting a difference as a <code>nondeterministic-result</code> finding. The named formats, literal text and <code>TimeContracts</code> values are generated from their definitions. With no <code>subject</code>, a class <code>@Contract()</code> wraps for construction is built from generated constructor arguments, which shrink with any counterexample and are reported with it; a constructor that throws is a <code>construction-crash</code>, one that leaves a field contract broken a <code>construction-invariant-violation</code>. A clean result means no counterexample was found, not a proof. <a href="index.html#testing">A worked example</a>.</p>
               <figure class="code"><pre data-lang="bash">
 npm i -D fast-check
 </pre></figure>
@@ -465,13 +552,22 @@ npm i -D fast-check
 setObservationSink(createOtelSink());
 </pre></figure>
             </div>
+            <div class="card">
+              <h3><code>adorn/eslint</code></h3>
+              <p>Needs <code>eslint</code> and <code>typescript-eslint</code>. A typed lint that moves adorn's refusals, and contracts that would silently go unenforced, to build time, with <code>recommended</code>, <code>strict</code> and <code>boundary(globs)</code> presets. An opt-out of a strict default says why in an <code>// adorn-allow: &lt;reason&gt;</code> comment. <a href="lint/">Every rule</a>.</p>
+              <figure class="code"><pre data-lang="ts">
+import adorn from 'adorn/eslint';
+// in a typed flat config:
+adorn.configs.recommended
+</pre></figure>
+            </div>
           </div>
         </section>
 
         <section id="diff">
           <h2>Contract diff</h2>
           <p><code>contractDiff(old, next)</code> (from <code>adorn/introspection</code>) answers whether a change between two versions of a contract is breaking. Each position of the new input contract (<code>params[i]</code>, <code>signature</code>, <code>requires[j]</code>) and of the old output contract (<code>returns</code>, <code>ensures[j]</code>) is <code>compatible</code> (proved), <code>breaking</code> (with the direction, <code>narrowed-input</code> or <code>widened-output</code>, and a witness run through the real checks of both versions), or <code>unknown</code> (with the reason). Closures and <code>Old(...)</code> clauses are never proved.</p>
-          <p><code>contractSnapshot</code> turns a <code>contract()</code> function, a <code>ContractSpec</code>, or an installed decorated method (<code>contractSnapshot(Class.prototype, 'method')</code>) into plain JSON, so a stored release can be diffed against the current code in CI. A snapshot records the signature (<code>arity</code>, <code>extraArgs</code>), and a method's snapshot its <code>trust</code>, so what an old caller could pass is read from the old version's enforcement, never from a function's source. The <a href="index.html#testing">overview</a> has a worked CI example.</p>
+          <p><code>contractSnapshot</code> turns a <code>contract()</code> function, a <code>ContractSpec</code>, an installed decorated method (<code>contractSnapshot(Class.prototype, 'method')</code>) or a constructor (<code>contractSnapshot(Class, 'constructor')</code>) into plain JSON, so a stored release can be diffed against the current code in CI. A snapshot records the signature (<code>arity</code>, <code>extraArgs</code>), and a method's snapshot its <code>trust</code>, so what an old caller could pass is read from the old version's enforcement, never from a function's source. The <a href="index.html#testing">overview</a> has a worked CI example.</p>
           <figure class="code"><div class="code-head"><span>two descriptors, as an input and as a return</span><button class="copy" type="button">copy</button></div>
 <pre data-lang="ts">
 contractDiff(N.Between(0, 10), N.Between(0, 5));
@@ -482,6 +578,7 @@ contractDiff(N.Between(0, 10), N.Between(0, 5), { as: 'output' });
 fragmentImplies(N.Between(0, 5), N.Between(0, 10));   // { verdict: 'implies' }
 fragmentImplies(N.Between(0, 10), N.Between(0, 5));   // { verdict: 'does-not-imply', witness: 10 }
 </pre></figure>
+          <p>Declared names have a band of their own, <code>name[i]</code>. A rename doesn't change which positional call is accepted, but it breaks a caller that sends arguments by name, such as a model calling a tool: renaming or dropping a declared name is <code>breaking</code> (<code>renamed-input</code>, witness <code>{name: {before, after}}</code>), and adding one is <code>compatible</code>. Pass <code>{calls: 'positional'}</code> when every caller is positional, and a rename is <code>compatible</code>.</p>
           <p><code>fragmentImplies(a, b)</code> asks whether every value <code>a</code> accepts also satisfies <code>b</code>. Numeric intervals, code-point lengths, literal text, <code>OneOf</code> / <code>Const</code> / <code>Bool</code>, <code>Nullable</code>, <code>ArrayOf</code> and <code>Fields</code> (exact or open) are read; any other descriptor is matched only by identity. Guide: <a href="https://github.com/natwhite/adorn/blob/master/docs/contract-diff.md">docs/contract-diff.md</a>.</p>
         </section>
 
@@ -492,17 +589,18 @@ fragmentImplies(N.Between(0, 10), N.Between(0, 5));   // { verdict: 'does-not-im
             <li><strong>Decorator order with <code>@Validate()</code>.</strong> Method decorators it should see must sit <em>below</em> it; a <code>@Requires</code>, <code>@Ensures</code>, <code>@Returns</code>, <code>@EnabledWhen</code> or parameter decorator written above it throws at declaration instead of being silently unenforced. Class-level <code>@Contract()</code> doesn't care about order.</li>
             <li><strong>TypeScript defaults are honored.</strong> <code>f(@GreaterThanEqual(1000) t = 30_000)</code> called as <code>f()</code> uses the default. A defaulted parameter still needs a type to be in the signature; add <code>@Default(30_000)</code> to publish the default to the schema, or <code>@Optional()</code>.</li>
             <li><strong>A TypeScript default and <code>@Default</code> can disagree.</strong> <code>@Default(10) x = 20</code> publishes 10 and runs with 20. adorn doesn't reconcile the descriptor with TypeScript.</li>
-            <li><strong>No constructor-parameter decorators yet.</strong> Use a <code>@Validate()</code>-decorated <code>static of(...)</code> factory with a private constructor.</li>
+            <li><strong><code>@Contract()</code> may return a subclass.</strong> With a constructor or field contract, the class name is bound to a validating subclass. Code that compares <code>Object.getPrototypeOf(Class.prototype)</code> or needs the class exactly as written uses <code>@Contract({construction: 'none'})</code>.</li>
+            <li><strong>Tool schemas need declared names.</strong> <code>toolSchemaForMethod</code> throws for a parameter with no <code>@Name</code>, since a name read from the source changes under a minifier.</li>
             <li><strong><code>static #private</code> blocks class decorators</strong> (TS18036). Move it to module scope.</li>
             <li><strong><code>@NotEmpty()</code> accepts whitespace.</strong> Pair it with <code>@Matches(/\S/)</code> when blank input should fail.</li>
             <li><strong>Extra arguments are refused.</strong> A contracted function handed to <code>.map(fn)</code> receives <code>(value, index, array)</code> and is refused past its signature. Wrap it in an arrow, or opt out with <code>extraArgs: 'allow'</code>.</li>
-            <li><strong>Upgrading from 0.3?</strong> Objects are exact, every parameter is typed, <code>null</code> params slots are refused, and stored 0.3 <code>fields</code> JSON reads as exact. Each breaking entry in the <a href="https://github.com/natwhite/adorn/blob/master/CHANGELOG.md">changelog</a> carries its migration line.</li>
+            <li><strong>Upgrading from 0.4?</strong> Add <code>@Name</code> to the parameters of every method you project as a tool, and to every disclosed parameter whose OpenTelemetry attribute a dashboard reads; drop the name argument from <code>@Telemetry</code>; and assign every required field contract in the constructor, or mark it <code>@Optional()</code>. Each breaking entry in the <a href="https://github.com/natwhite/adorn/blob/master/CHANGELOG.md">changelog</a> carries its migration line.</li>
           </ul>
         </section>
 
         <section id="index">
           <h2>API index</h2>
-          <p>Every runtime export of <code>adorn</code> and its curated subpaths — <code>adorn/schema</code>, <code>adorn/introspection</code>, <code>adorn/observe</code>, <code>adorn/privacy</code>, <code>adorn/test</code> and <code>adorn/otel</code>. The site's build check fails if this list drifts from the library. Press <kbd>/</kbd> to search.</p>
+          <p>Every runtime export of <code>adorn</code> and its curated subpaths — <code>adorn/schema</code>, <code>adorn/introspection</code>, <code>adorn/observe</code>, <code>adorn/privacy</code>, <code>adorn/test</code>, <code>adorn/otel</code> and <code>adorn/eslint</code>. The site's build check fails if this list drifts from the library. Press <kbd>/</kbd> to search.</p>
           <div class="ref-controls">
             <input id="refSearch" class="ref-search" type="search" placeholder="Search names, signatures, descriptions…" aria-label="Search the API index">
             <span id="refCount" class="ref-count" aria-live="polite"></span>
@@ -521,6 +619,7 @@ fragmentImplies(N.Between(0, 10), N.Between(0, 5));   // { verdict: 'does-not-im
         <a href="index.html">Overview</a>
         <a href="architecture.html">Architecture</a>
         <a href="reference.html">Reference</a>
+        <a href="lint/">Lint rules</a>
         <a href="https://github.com/natwhite/adorn/issues">Issues</a>
         <a href="#main">Back to top</a>
       </nav>
