@@ -22,13 +22,14 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="adorn home">
         <img class="logo-mark" src="assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.4</span>
+        adorn <span class="logo-version">0.5</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="index.html">Overview</a>
         <a href="playground.html">Playground</a>
         <a href="architecture.html" aria-current="page">Architecture</a>
         <a href="reference.html">Reference</a>
+        <a href="lint/">Lint</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
@@ -72,12 +73,15 @@
           <li><a href="#bands">Bands &amp; blame</a></li>
           <li><a href="#trust">Trust &amp; enforcement</a></li>
           <li><a href="#inheritance">Inheritance</a></li>
+          <li><a href="#construction">Construction</a></li>
+          <li><a href="#names">Names</a></li>
           <li><a href="#projections">Projection rules</a></li>
           <li><a href="#strict">Strict mode</a></li>
           <li><a href="#privacy">Redaction &amp; privacy</a></li>
           <li><a href="#observability">Observability seam</a></li>
           <li><a href="#testing">Testing projection</a></li>
           <li><a href="#diff">Contract diff</a></li>
+          <li><a href="#lint">Build-time lint</a></li>
           <li><a href="#boundaries">Deliberate boundaries</a></li>
         </ol>
       </nav>
@@ -182,6 +186,7 @@ toolSchemaFrom({ params: { seats: even({}) } }); // seats: { type: 'integer', mu
                 <tr><td><code>@Returns</code></td><td>settled result</td><td>after</td><td>callee</td><td><span class="pill ok">yes</span></td></tr>
                 <tr><td><code>@Ensures</code></td><td>result + args (+ <code>old</code>)</td><td>after</td><td>callee</td><td><span class="pill warn">closure: no; relation: docs</span></td></tr>
                 <tr><td>Field <code>@Enforce</code></td><td>assigned value</td><td>on set</td><td>assigner</td><td><span class="pill ok">yes</span></td></tr>
+                <tr><td>Invariant</td><td>the new instance's fields</td><td>end of construction</td><td>callee</td><td><span class="pill ok">yes, as the field contracts</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -231,6 +236,58 @@ toolSchemaFrom({ params: { seats: even({}) } }); // seats: { type: 'integer', mu
             any level requires a parameter, it's required.
           </p>
           <p>The <code>getEffective…</code> read family answers "what is in force here?", which is exactly what enforcement applies and what a projection should render.</p>
+          <p>A constructor is the exception: its contract is own-scoped. A subclass constructor is a new signature and inherits nothing from the base constructor's contract, though the base wrapper still checks the arguments <code>super(...)</code> passes it.</p>
+        </section>
+
+        <section id="construction">
+          <h2>Construction</h2>
+          <p>
+            No decorator runs when an instance is built, so the class decorator is the only place adorn can act.
+            When there is something to check at construction, a constructor contract or an instance field
+            contract, <code>@Contract()</code> returns a validating subclass: its constructor runs the parameter,
+            signature and <code>@Requires</code> checks, calls <code>super(...args)</code>, then checks the field
+            invariant and <code>@Ensures</code>. A subclass, rather than a <code>Proxy</code>, keeps
+            <code>instanceof</code>, <code>new.target</code>, instance <code>#private</code> members,
+            <code>a.constructor === Class</code> and <code>design:paramtypes</code>, and a
+            <code>new a.constructor()</code> can't escape the check.
+          </p>
+          <p>
+            The constructor's contract is recorded on a host of its own, under the key <code>'constructor'</code>,
+            and every projection reads it there like a method: snapshot, tool schema, JSON Schema annotation and
+            docs. The fuzzers read it as a generator for their start state, so an instance method is tested on
+            receivers built from arguments the constructor accepts.
+          </p>
+          <h3>The invariant, and <code>useDefineForClassFields</code></h3>
+          <p>
+            A field contract is enforced by an accessor on the prototype. Under <code>[[Define]]</code> semantics
+            (<code>useDefineForClassFields</code>, the TypeScript default from <code>target: ES2022</code>, and
+            native class fields), a field declaration defines an own data property on each instance that shadows
+            the accessor, so every assignment would skip the contract, silently. At the end of the most-derived
+            wrapper, adorn validates each such own property, puts its accessor back, and checks that every required
+            field contract holds. A class no wrapper covers can't be reached, so it is reported in development as
+            <code>ADN0509</code> rather than silently unenforced.
+          </p>
+        </section>
+
+        <section id="names">
+          <h2>Names: a label is not a key</h2>
+          <p>
+            A parameter's name can come from two places: a declaration (<code>@Name</code>, a slot's
+            <code>name</code>), or the function's source text. The source text is renamed by a minifier, to
+            different letters in two builds of the same code, so it may label but never key. One resolver,
+            <code>parameterNameOf</code>, answers for every reader, and says which source it used.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Keys: declared names only</th><th>Labels: declared, else parsed, else <code>arg{i}</code></th></tr></thead>
+              <tbody>
+                <tr><td>Tool-schema properties and <code>required</code></td><td>Violation messages and facts</td></tr>
+                <tr><td>The snapshot's <code>name</code> and the diff's name band</td><td>Generated docs and the privacy report</td></tr>
+                <tr><td>The OpenTelemetry attribute <code>adorn.param.&lt;name&gt;</code></td><td>The observation event's name</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Because the privacy report and the observation event read the one resolver, they name every position alike. A parameter list the scanner can't vouch for (a destructured parameter) names nothing, rather than quoting a fragment of source.</p>
         </section>
 
         <section id="projections">
@@ -246,6 +303,7 @@ toolSchemaFrom({ params: { seats: even({}) } }); // seats: { type: 'integer', mu
               <thead><tr><th>Tool-schema decision</th><th>Why</th></tr></thead>
               <tbody>
                 <tr><td>No <code>$schema</code></td><td>It's a <code>parameters</code> sub-schema, not a standalone document.</td></tr>
+                <tr><td>Each property keyed by the declared name</td><td>A key has to be the same in every build. With no <code>@Name</code>, the projection throws, naming each position and the fix, rather than emit a key a minifier will change.</td></tr>
                 <tr><td><code>required</code> = every typed position, minus the optional ones the installer recorded</td><td>Sound because predicates are total: a missing argument already fails at runtime. A position <code>@Optional()</code>, <code>@Default()</code> or a TypeScript default lets a caller omit is left out.</td></tr>
                 <tr><td><code>additionalProperties: false</code></td><td>A method's parameter set is closed: every parameter is typed, and enforcement refuses a call past the typed signature. A property name outside the schema maps to no position at all, so for the arguments object itself the keyword stays producer-steering.</td></tr>
               </tbody>
@@ -293,13 +351,13 @@ const parameters = toolSchemaFrom({
           </p>
           <p>
             <code>@Telemetry.value()</code>, <code>.redact(strategy)</code> and <code>.result()</code> opt a value
-            <em>into</em> disclosure on the observation path. <code>telemetryForClass</code> is the review
+            <em>into</em> disclosure on the observation path; the name they appear under is the parameter's <code>@Name</code>. <code>telemetryForClass</code> is the review
             projection: a pure registry read reporting what each position is configured to disclose, with its
             scanned denominator printed so a clean table is never mistaken for a clean bill of health.
           </p>
           <h3>The sensitive-flow detector</h3>
           <p>
-            <code>adorn check</code> (also available as an ESLint rule) statically follows a <code>@Sensitive</code>
+            <code>adorn check</code> (also the <a href="lint/no-sensitive-to-adorn-sink"><code>no-sensitive-to-adorn-sink</code></a> rule of <code>adorn/eslint</code>) statically follows a <code>@Sensitive</code>
             value through aliases, template interpolation and destructuring to adorn's own emitters. It is
             report-only, permanently, and it states its limits on every run:
             <code>s.ssn.slice(-4)</code> isn't caught, and a raw <code>console.log</code> of a sensitive value is
@@ -339,6 +397,7 @@ const parameters = toolSchemaFrom({
             deliberately <em>not</em> used. It would force a parallel abstract model, which is exactly the drift
             <code>@EnabledWhen</code> exists to prevent.
           </p>
+          <p>A receiver is built the same way. With no hand-written <code>subject</code>, a class <code>@Contract()</code> wraps for construction is instantiated from generated constructor arguments, filtered by its construction <code>@Requires</code>. The arguments ride on the generated tuple, so they shrink with a counterexample, and the oracle checks the new instance with the same invariant checker the wrapper uses: a constructor that throws is a <code>construction-crash</code>, one that leaves a field invalid a <code>construction-invariant-violation</code>.</p>
           <div class="callout ok">
             <strong>It samples. It doesn't prove.</strong>
             <p>A clean run means no generated sequence broke an invariant or postcondition. The report states that boundary every time, and it warns that the real methods run, side effects included.</p>
@@ -368,16 +427,41 @@ const parameters = toolSchemaFrom({
             including its <code>trust</code>: a move from stripped <code>assert</code> input checks to enforced
             ones is breaking (with a witness call) or <code>unknown</code>.
           </p>
+          <p>
+            A snapshot also records each declared name, and the diff reads them as a band of their own: a rename
+            leaves every positional call as it was, but breaks a caller that sends arguments by name, so it is
+            <code>breaking</code> unless the diff is told every caller is positional. A constructor snapshots like
+            a method, so a new required constructor parameter is breaking and a new optional one compatible.
+          </p>
+        </section>
+
+        <section id="lint">
+          <h2>Build-time lint</h2>
+          <p>
+            The runtime holds a contract as data, but some facts exist only in the source: TypeScript's
+            <code>?</code>, a default initialiser, a rest parameter, the order decorators are written in, a
+            parameter past <code>Function.length</code>. <code>adorn/eslint</code> reads them with the type
+            checker, so it reports in the editor what the runtime refuses at install, warns about in development,
+            or can't see at all.
+          </p>
+          <p>
+            The rules follow the same rule as the projections: no table of what a decorator means. A parameter
+            decorator is type-bearing when its type is adorn's declared <code>AdornParameterDecoratorFn</code>, and
+            a name is adorn's when the checker resolves it to a declaration in the <code>adorn</code> package. Each
+            rule carries an <code>ADN</code> id shared with the runtime's diagnostic codes, so one id names one
+            problem wherever it is found. An opt-out of a strict default carries its reason in a comment the lint
+            checks, never in the contract, so a reason changes no snapshot or diff. <a href="lint/">The rules</a>.
+          </p>
         </section>
 
         <section id="boundaries">
           <h2>Deliberate boundaries</h2>
           <p>These are things adorn currently doesn't do, recorded as decisions rather than oversights.</p>
           <div class="grid grid-2">
-            <div class="card"><h3>No TypeScript cross-check</h3><p><code>@GreaterThan(0) x: string</code> compiles. adorn removes drift <em>between projections</em>; it doesn't reconcile the descriptor with TypeScript's own view.</p></div>
+            <div class="card"><h3>No TypeScript type cross-check</h3><p><code>@GreaterThan(0) x: string</code> compiles and lints clean. adorn removes drift <em>between projections</em>, and the lint reconciles optionality and defaults with TypeScript, but not a descriptor with the parameter's type.</p></div>
             <div class="card"><h3>Legacy decorators</h3><p>Parameter decorators exist only in legacy TypeScript. A standard-decorators adapter recording into the same core is on the roadmap.</p></div>
             <div class="card"><h3>Closures stay closures</h3><p>A closure in <code>@Requires</code>, <code>@Ensures</code> or <code>@EnabledWhen</code> carries no identity, so it's enforced and fuzzed but never projected. Write a <code>@Requires</code> or <code>@Ensures</code> clause as a relation and it projects to docs.</p></div>
-            <div class="card"><h3>Names from <code>toString()</code></h3><p>Parameter names are recovered from source text, so minification degrades them, though enforcement and projections degrade together.</p></div>
+            <div class="card"><h3>Names are declared</h3><p>A name recovered from source text only labels. Anything that keys on a name (a tool schema, a snapshot, an OpenTelemetry attribute) needs <code>@Name</code>, and refuses or falls back to the index without it.</p></div>
             <div class="card"><h3>No per-request policy</h3><p>Divergent enforcement per concurrent context isn't expressible today. Configuration is process-level.</p></div>
             <div class="card"><h3>Add-ons stay out of core</h3><p>Resilience, limits, caching and policy decorators belong in separate packages, so the root stays dependent on <code>tslib</code> only.</p></div>
           </div>
@@ -397,6 +481,7 @@ const parameters = toolSchemaFrom({
         <a href="index.html">Overview</a>
         <a href="architecture.html">Architecture</a>
         <a href="reference.html">Reference</a>
+        <a href="lint/">Lint rules</a>
         <a href="https://github.com/natwhite/adorn/issues">Issues</a>
         <a href="#main">Back to top</a>
       </nav>
