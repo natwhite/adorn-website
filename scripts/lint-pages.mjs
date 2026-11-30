@@ -105,6 +105,7 @@ ${body}
         <a href="/reference.html">Reference</a>
         <a href="/lint/">Lint rules</a>
         <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
       </nav>
     </div>
   </footer>

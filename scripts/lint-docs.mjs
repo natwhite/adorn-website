@@ -251,4 +251,5 @@ export const RUNTIME_CODES = [
     ['ADN0507', 'A <code>@Telemetry</code> opt-in vetoed by <code>@Sensitive</code>.', null],
     ['ADN0508', 'A parameter decorator on a rest parameter, which types only the first argument it collects.', null],
     ['ADN0509', 'A field contract on a class no construction wrapper covers, whose field is defined with [[Define]] semantics (<code>useDefineForClassFields</code>), so assignments skip the contract.', null],
+    ['ADN0510', 'An instance of the class held by one of its own static data properties (directly or in an array): a static initialiser or <code>static {}</code> block constructed it before <code>@Contract()</code> wrapped the class, so it was not checked.', null],
 ];

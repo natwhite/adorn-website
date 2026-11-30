@@ -151,6 +151,7 @@ const payload = ObjectContracts.Fields({ id: StringContracts.NotEmpty() }, { ext
                 <tr><td><code>ADN0507</code></td><td>A <code>@Telemetry</code> opt-in vetoed by <code>@Sensitive</code>.</td><td>runtime only</td></tr>
                 <tr><td><code>ADN0508</code></td><td>A parameter decorator on a rest parameter, which types only the first argument it collects.</td><td>runtime only</td></tr>
                 <tr><td><code>ADN0509</code></td><td>A field contract on a class no construction wrapper covers, whose field is defined with [[Define]] semantics (<code>useDefineForClassFields</code>), so assignments skip the contract.</td><td>runtime only</td></tr>
+                <tr><td><code>ADN0510</code></td><td>An instance of the class held by one of its own static data properties (directly or in an array): a static initialiser or <code>static {}</code> block constructed it before <code>@Contract()</code> wrapped the class, so it was not checked.</td><td>runtime only</td></tr>
               </tbody>
             </table>
           </div>
@@ -168,6 +169,7 @@ const payload = ObjectContracts.Fields({ id: StringContracts.NotEmpty() }, { ext
         <a href="/reference.html">Reference</a>
         <a href="/lint/">Lint rules</a>
         <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
       </nav>
     </div>
   </footer>
