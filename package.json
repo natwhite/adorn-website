@@ -4,6 +4,7 @@
   "description": "Website for adorn (adorn-ts.dev): static, no build step.",
   "scripts": {
     "snippets": "node scripts/run-snippets.mjs",
+    "lint-pages": "node scripts/lint-pages.mjs",
     "check": "node scripts/check-reference.mjs",
     "serve": "npx --yes serve@14 public",
     "deploy": "npm run check && npx --yes wrangler@4 deploy"

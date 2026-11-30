@@ -4,4 +4,16 @@
   <url><loc>https://adorn-ts.dev/playground.html</loc></url>
   <url><loc>https://adorn-ts.dev/architecture.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference.html</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/typed-parameters</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/relation-in-signature</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/optional-matches-ts</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/no-optional-on-required</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/shape-fields-typed</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/justify-opt-out</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/clause-below-validate</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/contract-spec-shape</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/installer-present</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/no-sensitive-to-adorn-sink</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/contract-coverage</loc></url>
 </urlset>

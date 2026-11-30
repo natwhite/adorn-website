@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>adorn lint rules | adorn/eslint</title>
+  <meta name="description" content="adorn/eslint: a typed typescript-eslint plugin that moves adorn's contract refusals to build time. Every rule, its ADN id, presets and opt-out reasons.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/lint/">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference.html">Reference</a>
+        <a href="/lint/" aria-current="page">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Lint · adorn/eslint</p>
+        <h1>Contract mistakes, caught at build time.</h1>
+        <p class="lede">A typed typescript-eslint plugin that ships inside adorn as the <code>adorn/eslint</code> subpath. It moves adorn's runtime refusals, and the contracts that would silently go unenforced, into the editor and CI. Every message starts with an <code>ADN</code> id, the same id the runtime's development diagnostic for that problem carries.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#setup">Setup</a></li>
+          <li><a href="#presets">Presets</a></li>
+          <li><a href="#rules">Rules</a></li>
+          <li><a href="#opt-outs">Opt-outs say why</a></li>
+          <li><a href="#codes">Runtime diagnostic codes</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <section id="setup">
+          <h2>Setup</h2>
+          <figure class="code"><div class="code-head"><span>terminal</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="bash">
+npm i -D eslint typescript-eslint
+</pre></figure>
+          <figure class="code"><div class="code-head"><span>eslint.config.mjs</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="js">
+import tseslint from 'typescript-eslint';
+import adorn from 'adorn/eslint';
+
+export default tseslint.config(
+    ...tseslint.configs.recommended,
+    { languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } } },
+    adorn.configs.recommended, // or adorn.configs.strict, or ...adorn.boundary(['src/api/**', 'src/tools/**'])
+);
+</pre></figure>
+          <p>Several rules read the type checker, so the config must be typed (<code>projectService</code> or <code>project</code>). A rule decides what is adorn's from adorn's own declared types and exported names, resolved through the checker, so an import alias still counts and a local function that happens to be called <code>Contract</code> does not. <code>eslint</code> and <code>@typescript-eslint/utils</code> are optional peers: only this subpath loads them, and <code>import 'adorn'</code> never does.</p>
+        </section>
+
+        <section id="presets">
+          <h2>Presets</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Preset</th><th>What it is for</th></tr></thead>
+              <tbody>
+                <tr><td><code>configs.recommended</code></td><td>Code that is wrong whatever your style: each rule moves a runtime refusal, or a contract that would silently go unenforced, to build time. The opt-out reason and <code>@Optional()</code> on a TypeScript-required parameter warn; contract coverage is off.</td></tr>
+                <tr><td><code>configs.strict</code></td><td>recommended plus the paradigm: every rule is an error, a TypeScript default must be published with <code>@Default()</code>, and every export that takes input has a contract. adorn's own examples and tests pass it in CI.</td></tr>
+                <tr><td><code>boundary(globs)</code></td><td>recommended everywhere and strict on the files you name, such as API handlers and LLM tool modules. Spread it: <code>...adorn.boundary(['src/api/**'])</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="rules">
+          <h2>Rules</h2>
+          <p>Each rule has its own page. Levels, fixes and descriptions are read from the plugin.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rule</th><th>Id</th><th><code>recommended</code></th><th><code>strict</code></th><th>Fix</th><th>Checks that</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap"><a href="/lint/typed-parameters"><code>typed-parameters</code></a></td><td><code>ADN0001</code></td><td><span class="pill bad">error</span></td><td><span class="pill bad">error</span></td><td></td><td>Every parameter of a contracted method carries a type-bearing decorator.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/relation-in-signature"><code>relation-in-signature</code></a></td><td><code>ADN0005</code></td><td><span class="pill bad">error</span></td><td><span class="pill bad">error</span></td><td></td><td>Arg(i, ...path) names a parameter of the signature and a property its type has.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/optional-matches-ts"><code>optional-matches-ts</code></a></td><td><code>ADN0008</code></td><td><span class="pill bad">error, {defaults: false}</span></td><td><span class="pill bad">error, {defaults: true}</span></td><td></td><td>A contracted method's optional parameters are optional to both TypeScript and adorn.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/no-optional-on-required"><code>no-optional-on-required</code></a></td><td><code>ADN0008</code></td><td><span class="pill warn">warn</span></td><td><span class="pill bad">error</span></td><td>yes</td><td>@Optional()/@Default() sits on a parameter TypeScript also lets a caller omit.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/shape-fields-typed"><code>shape-fields-typed</code></a></td><td><code>ADN0010</code></td><td><span class="pill bad">error</span></td><td><span class="pill bad">error</span></td><td></td><td>A class used as an exact @Shape declares every instance field with a field decorator.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/justify-opt-out"><code>justify-opt-out</code></a></td><td><code>ADN0099</code></td><td><span class="pill warn">warn</span></td><td><span class="pill bad">error</span></td><td></td><td>An opt-out of a strict default carries an adorn-allow: &lt;reason&gt; comment.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/clause-below-validate"><code>clause-below-validate</code></a></td><td><code>ADN0501</code></td><td><span class="pill bad">error</span></td><td><span class="pill bad">error</span></td><td>yes</td><td>A clause decorator above @Validate() records after the install and is never enforced.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/contract-spec-shape"><code>contract-spec-shape</code></a></td><td><code>ADN0502</code></td><td><span class="pill bad">error</span></td><td><span class="pill bad">error</span></td><td></td><td>contract() params are typed slots matching the function.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/installer-present"><code>installer-present</code></a></td><td><code>ADN0503</code></td><td><span class="pill bad">error</span></td><td><span class="pill bad">error</span></td><td></td><td>Parameter constraints and clauses sit on a class with @Contract() or a method with @Validate().</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/no-sensitive-to-adorn-sink"><code>no-sensitive-to-adorn-sink</code></a></td><td><code>ADN0505</code></td><td><span class="pill bad">error</span></td><td><span class="pill bad">error</span></td><td></td><td>Report where a @Sensitive value reaches one of adorn's own emitters (@Log, a violation-message parameter). Report-only: adorn secures its own emissions, not a raw console.log.</td></tr>
+                <tr><td style="white-space:nowrap"><a href="/lint/contract-coverage"><code>contract-coverage</code></a></td><td><code>ADN0506</code></td><td><span class="pill brass">off</span></td><td><span class="pill bad">error</span></td><td></td><td>Every exported function and public method of an exported class that takes input has a contract.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="opt-outs">
+          <h2>Opt-outs say why</h2>
+          <p>adorn is strict by default, with explicit opt-outs: <code>{extra: 'allow'}</code> on an object, <code>extraArgs: 'allow'</code> on a signature, and <code>disableGuardEnforcement()</code>. Each one carries its reason in an <code>adorn-allow</code> comment, on the opt-out's own lines or the line above it. The lint checks it; the runtime never reads it, and the contract never stores it, so a reason changes no snapshot or diff.</p>
+          <figure class="code"><div class="code-head"><span>an opt-out with its reason</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { ObjectContracts, StringContracts } from 'adorn';
+
+// adorn-allow: the upstream webhook adds fields we do not read
+const payload = ObjectContracts.Fields({ id: StringContracts.NotEmpty() }, { extra: 'allow' });
+</pre></figure>
+          <p>A finding you keep on purpose is disabled with ESLint's own description, which the same rule checks: <code>// eslint-disable-next-line adorn/installer-present -- &lt;why&gt;</code>. See <a href="/lint/justify-opt-out"><code>justify-opt-out</code></a>.</p>
+        </section>
+
+        <section id="codes">
+          <h2>Runtime diagnostic codes</h2>
+          <p>In development, adorn reports problems it can only see at runtime through <code>setContractDiagnosticsSink</code>. Each diagnostic carries a stable code as data, beside the unchanged message: <code>setContractDiagnosticsSink((message, { code }) =&gt; …)</code>. Where a lint rule finds the same problem, it carries the same id.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Problem</th><th>Lint rule</th></tr></thead>
+              <tbody>
+                <tr><td><code>ADN0001</code></td><td>An untyped defaulted or rest parameter past the signature of a contracted method.</td><td><a href="/lint/typed-parameters"><code>typed-parameters</code></a></td></tr>
+                <tr><td><code>ADN0002</code></td><td>An unsatisfiable constraint stack, on the installer and on <code>toolSchemaFrom</code>.</td><td>runtime only</td></tr>
+                <tr><td><code>ADN0502</code></td><td>A <code>contract()</code> required slot a default can never reach.</td><td><a href="/lint/contract-spec-shape"><code>contract-spec-shape</code></a></td></tr>
+                <tr><td><code>ADN0503</code></td><td>Constraints that nothing installs: no <code>@Contract()</code>, no <code>@Validate()</code>.</td><td><a href="/lint/installer-present"><code>installer-present</code></a></td></tr>
+                <tr><td><code>ADN0507</code></td><td>A <code>@Telemetry</code> opt-in vetoed by <code>@Sensitive</code>.</td><td>runtime only</td></tr>
+                <tr><td><code>ADN0508</code></td><td>A parameter decorator on a rest parameter, which types only the first argument it collects.</td><td>runtime only</td></tr>
+                <tr><td><code>ADN0509</code></td><td>A field contract on a class no construction wrapper covers, whose field is defined with [[Define]] semantics (<code>useDefineForClassFields</code>), so assignments skip the contract.</td><td>runtime only</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference.html">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
