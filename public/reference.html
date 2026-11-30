@@ -318,7 +318,7 @@ class Account {
 }
 </pre></figure>
           <p><code>Enforce</code> has a method for every constraint (<code>greaterThan</code>, <code>between</code>, <code>oneOf</code>, <code>uuid</code>, <code>arrayOf</code>, <code>shape</code>, <code>nullable</code> and so on). <code>CreateFieldDecorator(descriptor)</code> wraps any descriptor, including your own. Field contracts are inherited: a subclass can strengthen them but never weaken them.</p>
-          <p>A field contract is checked on every assignment, and on a <code>@Contract()</code> class also once at the end of construction: a required field the constructor never assigned is refused, and an <code>@Optional()</code> one may stay <code>undefined</code> (see <a href="#constructors">Constructor contracts</a>). That check also covers <code>useDefineForClassFields</code>, the TypeScript default from <code>target: ES2022</code>, under which a field declaration would otherwise shadow adorn's accessor.</p>
+          <p>A field contract is checked on every assignment, and on a <code>@Contract()</code> class also once at the end of construction: a required field the constructor never assigned is refused, and an <code>@Optional()</code> one may stay <code>undefined</code> (see <a href="#constructors">Constructor contracts</a>). Only the class actually constructed must establish its required fields: a field a plain (uncontracted) subclass sets after <code>super()</code> is accepted, and its value is still checked on that assignment. That check also covers <code>useDefineForClassFields</code>, the TypeScript default from <code>target: ES2022</code>, under which a field declaration would otherwise shadow adorn's accessor.</p>
         </section>
 
         <section id="constructors">

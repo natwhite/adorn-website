@@ -264,8 +264,14 @@ toolSchemaFrom({ params: { seats: even({}) } }); // seats: { type: 'integer', mu
             native class fields), a field declaration defines an own data property on each instance that shadows
             the accessor, so every assignment would skip the contract, silently. At the end of the most-derived
             wrapper, adorn validates each such own property, puts its accessor back, and checks that every required
-            field contract holds. A class no wrapper covers can't be reached, so it is reported in development as
-            <code>ADN0509</code> rather than silently unenforced.
+            field contract holds. Under a plain (uncontracted) subclass that check runs as <code>super(...)</code>
+            returns, before the subclass's constructor body, so it refuses an established field holding an invalid
+            value but passes over one still <code>undefined</code>: the subclass may set it after
+            <code>super()</code>, and the field's accessor checks that assignment. Only the class actually
+            constructed must establish its required fields; a plain subclass's own fields, and a base field it never
+            assigns, are checked at construction only with <code>@Contract()</code> on the subclass. A class no
+            wrapper covers can't be reached, so it is reported in development as <code>ADN0509</code> rather than
+            silently unenforced.
           </p>
         </section>
 
