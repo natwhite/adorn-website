@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pre/postconditions | adorn reference</title>
+  <meta name="description" content="Preconditions, enabledness guards, postconditions and return types — @Requires, @EnabledWhen, @Returns and @Ensures — pre-state capture with old, and relations as data with RelationContracts, normalise and sameNormalForm.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/conditions">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · conditions</p>
+        <h1>Pre- and postconditions</h1>
+        <p class="lede">Four decorators guard a call around its signature: who may call and when, and what the result
+          must satisfy. They stack on one method, each blaming the right party — and a relation between arguments can
+          be written as data, not a closure, so it projects into docs and round-trips through JSON.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html" aria-current="page">Pre/postconditions</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#stack">The four, stacked</a></li>
+          <li><a href="#requires">Requires &amp; EnabledWhen</a></li>
+          <li><a href="#ensures">Returns &amp; Ensures</a></li>
+          <li><a href="#old">Pre-state capture: old</a></li>
+          <li><a href="#relations">Relations as data</a></li>
+          <li><a href="#normalise">Normal form</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / pre/postconditions</p>
+
+        <section id="stack">
+          <h2>The four, stacked</h2>
+          <figure class="code"><div class="code-head"><span>bank.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+@Contract()
+class Bank {
+    @Requires((amount: number, balance: number) =&gt; amount &lt;= balance, 'cannot overdraw')
+    @Returns(NumberContracts.GreaterThanEqual(0))
+    @Ensures((result: unknown, amount: number, balance: number) =&gt;
+        (result as number) === balance - amount, 'balance drops by exactly the amount')
+    withdraw(@GreaterThanEqual(1) amount: number, @GreaterThanEqual(0) balance: number): number {
+        return balance - amount;
+    }
+}
+
+new Bank().withdraw(30, 100);   // 70
+new Bank().withdraw(150, 100);  // throws @Requires (caller overdrew)
+new Bank().withdraw(0, 100);    // throws @GreaterThanEqual(1) on `amount`   // ◆
+</pre></figure>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Decorator</th><th>When</th><th>Blames</th><th>Projects</th></tr></thead>
+              <tbody>
+                <tr><td><code>@EnabledWhen((self, ...args) =&gt; bool)</code></td><td>before, reads state</td><td>caller</td><td>no</td></tr>
+                <tr><td><code>@Requires((...args) =&gt; bool)</code> or a relation</td><td>before</td><td>caller</td><td>closure: no; relation: docs</td></tr>
+                <tr><td><code>@Returns(descriptor)</code></td><td>after, on the settled value</td><td>callee</td><td>yes</td></tr>
+                <tr><td><code>@Ensures((result, ...args) =&gt; bool)</code> or a relation</td><td>after, on the settled value</td><td>callee</td><td>closure: no; relation: docs</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>All four stack on one signature. A guard that <em>returns</em> <code>false</code> means "not enabled"; a
+            guard that <em>throws</em> is treated as a defect in the guard itself and propagates unchanged.</p>
+        </section>
+
+        <section id="requires">
+          <h2>Requires &amp; EnabledWhen</h2>
+          <div class="member" id="m-requires">
+            <h3><code>@Requires(...)</code></h3>
+            <code class="sig">@Requires((...args) =&gt; boolean, description?)   @Requires(relation)</code>
+            <p class="tagline">A cross-parameter precondition, checked before the call and blamed on the caller.</p>
+            <p>A closure is enforced but not projectable; a <a href="#relations"><code>RelationContracts</code></a>
+              clause is enforced the same way and also shown in generated docs. On a class — written below
+              <code>@Contract()</code> — it is a precondition of the constructor (see
+              <a href="/reference/fields.html#constructors">Constructor contracts</a>).</p>
+          </div>
+          <div class="member" id="m-enabledwhen">
+            <h3><code>@EnabledWhen(...)</code></h3>
+            <code class="sig">@EnabledWhen((self, ...args) =&gt; boolean, description?)</code>
+            <p class="tagline">A state-reading enabledness guard that receives the instance.</p>
+            <p>Caller-blamed, never projected. <a href="/reference/testing.html"><code>fuzzSequence</code></a> skips a
+              step whose guard is not enabled rather than flagging it — so it models a state machine where some calls
+              aren't legal yet.</p>
+          </div>
+        </section>
+
+        <section id="ensures">
+          <h2>Returns &amp; Ensures</h2>
+          <div class="member" id="m-returns">
+            <h3><code>@Returns(descriptor)</code></h3>
+            <code class="sig">@Returns(descriptor)</code>
+            <p class="tagline">A reified postcondition on the return value.</p>
+            <p>Checked like a parameter constraint on the settled value, and emitted into docs and schema as the return
+              type — the one postcondition form that projects.</p>
+          </div>
+          <div class="member" id="m-ensures">
+            <h3><code>@Ensures(...)</code></h3>
+            <code class="sig">@Ensures((result, ...args) =&gt; boolean, description?)   @Ensures({predicate, capture?})   @Ensures(relation)</code>
+            <p class="tagline">A postcondition on the settled result, blamed on the callee.</p>
+            <p><code>result</code> is typed <code>unknown</code>, so narrow it. On an async method it is checked on the
+              settled value. On a class (below <code>@Contract()</code>) it is a postcondition of the constructor, and
+              <code>Result()</code> is the new instance. The options form adds pre-state capture, below.</p>
+          </div>
+        </section>
+
+        <section id="old">
+          <h2>Pre-state capture: <code>old</code></h2>
+          <p><code>@Ensures</code> has an options form, <code>@Ensures({ predicate, capture?, description?, id? })</code>.
+            When <code>capture</code> is given, <code>capture(...args)</code> runs at call <em>entry</em>; its
+            deep-cloned, frozen result is passed to the predicate as <code>old</code>, ahead of the arguments. That lets
+            a postcondition compare the final result against pre-call state, so a body that mutates one of its arguments
+            can't mask its own violation. The same <code>capture</code> form is available on <code>contract()</code> and
+            <code>contract.checked</code>'s <code>ensures</code>.</p>
+          <figure class="code"><div class="code-head"><span>old — the snapshot taken before the call</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+@Ensures({
+    capture: (account: Account) =&gt; ({ balance: account.balance }),       // snapshot at entry
+    predicate: (result: number, old, account: Account) =&gt;
+        account.balance === old.balance - result,                        // compare against the frozen snapshot
+})
+withdraw(@Defined() account: Account, @GreaterThan(0) amount: number): number {
+    account.balance -= amount;   // mutates the argument; `old` still holds the entry balance
+    return amount;
+}
+</pre></figure>
+        </section>
+
+        <section id="relations">
+          <h2>Relations as data: <code>RelationContracts</code></h2>
+          <p>A clause that relates arguments to each other, or the result to the inputs, can be a descriptor instead of
+            a closure. Operands are <code>Arg(index, ...path)</code>, <code>Result(...path)</code>,
+            <code>Old(...path)</code> and <code>Value(json)</code>; clauses are <code>Equal</code>,
+            <code>NotEqual</code>, <code>LessThan</code>, <code>LessThanEqual</code>, <code>GreaterThan</code>,
+            <code>GreaterThanEqual</code>, <code>Satisfies</code>, <code>All</code>, <code>Any</code>, <code>Not</code>
+            and <code>Implies</code>. A relation is enforced exactly as a closure is, and it also names itself in the
+            violation message and facts, appears in generated docs, and round-trips through JSON. A built-in relation is
+            passed bare; any other descriptor over the call's bindings, such as a <code>TimeContracts</code> comparison,
+            goes in as <code>{relation: d}</code>.</p>
+          <figure class="code"><div class="code-head"><span>the overdraw check, as data</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const { Arg } = RelationContracts;
+
+const withdraw = contract.checked(
+    {
+        params: [NumberContracts.Finite(), NumberContracts.Finite()],
+        requires: [RelationContracts.LessThanEqual(Arg(0), Arg(1))],
+    },
+    (amount: number, balance: number) =&gt; balance - amount,
+);
+withdraw(150, 100);   // { ok: false, band: 'requires', message: 'Precondition not met (args[0] &lt;= args[1])', … }   // ◆
+
+// Times compare as instants, not strings.
+const stay = { relation: TimeContracts.LessThan('date', Arg(0), Arg(1)) };
+</pre></figure>
+        </section>
+
+        <section id="normalise">
+          <h2>Normal form</h2>
+          <p><code>normalise(clause)</code> and <code>sameNormalForm(a, b)</code> (from
+            <code>adorn/introspection</code>) give a relational clause a normal form, so a reworded clause (De Morgan, a
+            mirrored comparison, reordered operands) can be told from a changed one.</p>
+          <div class="member" id="m-normalise">
+            <h3><code>normalise(clause)</code></h3>
+            <code class="sig">normalise(clause)</code>
+            <p class="tagline">The normal form of a relational clause, as a descriptor that holds on exactly its bindings.</p>
+            <p>Idempotent, and it keeps adorn's semantics: <code>Not(LessThan(a, b))</code> is <em>not</em>
+              <code>GreaterThanEqual(a, b)</code>, because incomparable operands fail every ordering.</p>
+          </div>
+          <div class="member" id="m-samenormalform">
+            <h3><code>sameNormalForm(a, b)</code></h3>
+            <code class="sig">sameNormalForm(a, b): boolean</code>
+            <p class="tagline">Whether two clauses have the same normal form.</p>
+            <p>The rules are sound, not complete: <code>true</code> means the two hold on the same bindings;
+              <code>false</code> shows nothing. Used by <a href="/reference/introspection.html">contract diff</a> to tell
+              a reworded clause from a changed one.</p>
+          </div>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/composition.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Composition &amp; markers</span>
+          </a>
+          <a class="navcard next" href="/reference/fields.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Fields &amp; constructors</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

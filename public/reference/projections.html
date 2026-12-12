@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projections | adorn reference</title>
+  <meta name="description" content="Read one contract many ways, none able to disagree: the prescriptive LLM tool schema, a descriptive JSON Schema 2020-12, and Markdown documentation — toolSchemaForMethod, toolSchemaForFunction, toolSchemaFrom, schemaForClass and the docs generators.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/projections">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · projections</p>
+        <h1>Projections</h1>
+        <p class="lede">One declaration, read many ways — and because each reading is derived from the same stored
+          contract that enforcement runs, none of them can disagree with what the code actually accepts. A prescriptive
+          tool schema for a model, a descriptive JSON Schema for consumers, Markdown for people.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html" aria-current="page">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#overview">What projects</a></li>
+          <li><a href="#tool">LLM tool schemas</a></li>
+          <li><a href="#schema">JSON Schema</a></li>
+          <li><a href="#docs">Markdown docs</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / projections</p>
+
+        <section id="overview">
+          <h2>What projects</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Projection</th><th>One class</th><th>Whole registry</th></tr></thead>
+              <tbody>
+                <tr><td>LLM tool schema (prescriptive)</td><td><code>toolSchemaForMethod(Cls, 'm', {provider?, strict?})</code>; <code>toolSchemaForFunction(fn)</code> for a <code>contract()</code> function</td><td>n/a</td></tr>
+                <tr><td>JSON Schema 2020-12 (descriptive)</td><td><code>schemaForClass(Cls)</code></td><td><code>generateSchema()</code></td></tr>
+                <tr><td>Markdown docs</td><td><code>renderMarkdown([documentClass(Cls)])</code></td><td><code>generateMarkdown()</code></td></tr>
+                <tr><td>Privacy review</td><td><code>serializeTelemetry(telemetryForClass(Cls))</code></td><td><a href="/reference/privacy.html"><code>generateTelemetryReport()</code></a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A tool schema keys each property by the declared name (<code>@Name</code>, or a slot's <code>name</code>),
+            and refuses to build without one. <code>toolSchemaFrom</code> checks its keys by the same rule. The model
+            types (<code>ClassDoc</code>, <code>MethodDoc</code>, <code>ToolSchema</code>, <code>TelemetryReport</code>
+            and so on) are exported so you can type variables that hold them. All of these live on
+            <code>adorn/schema</code> (privacy on <code>adorn/privacy</code>).</p>
+        </section>
+
+        <section id="tool">
+          <h2>LLM tool schemas</h2>
+          <div class="member" id="m-toolschemaformethod">
+            <h3><code>toolSchemaForMethod(Class, key, opts?)</code></h3>
+            <code class="sig">toolSchemaForMethod(Class, 'method' | 'constructor', {description?, provider?, strict?})</code>
+            <p class="tagline">The prescriptive LLM tool parameters object.</p>
+            <p>A tight <code>required</code> list and <code>additionalProperties: false</code>, with optional OpenAI
+              strict mode via <code>{provider: "openai", strict: true}</code>. Each property is keyed by the parameter's
+              declared <code>@Name</code>, and a projected parameter without one throws, naming it and the fix.
+              <code>'constructor'</code> projects the constructor as a create tool.</p>
+          </div>
+          <div class="member" id="m-toolschemaforfunction">
+            <h3><code>toolSchemaForFunction(fn | spec, opts?)</code></h3>
+            <code class="sig">toolSchemaForFunction(fn | spec, {name?, description?, provider?, strict?})</code>
+            <p class="tagline">The tool schema of a <code>contract()</code> function or a <code>ContractSpec</code>.</p>
+            <p>Properties keyed by each slot's name, <code>required</code> from the slots that aren't optional,
+              <code>additionalProperties: false</code>. The title defaults to the function's name, and a slot without a
+              name throws (options type <code>ToolSchemaForFunctionOptions</code>).</p>
+          </div>
+          <div class="member" id="m-toolschemafrom">
+            <h3><code>toolSchemaFrom({name?, description?, params}, opts?)</code></h3>
+            <code class="sig">toolSchemaFrom({name?, description?, params}, {provider?, strict?})</code>
+            <p class="tagline">A tool schema built from named descriptors, for per-session schemas.</p>
+            <p>The same tool schema whose permitted values are known only at runtime. Each key follows the
+              <code>@Name</code> rule (so <code>__proto__</code> and <code>user-id</code> are refused), and a spec that
+              carries a name must be listed under that name. See
+              <a href="/reference/descriptors.html#values">per-session tools</a>.</p>
+          </div>
+        </section>
+
+        <section id="schema">
+          <h2>JSON Schema</h2>
+          <div class="member" id="m-schemaforclass">
+            <h3><code>schemaForClass(Class)</code></h3>
+            <code class="sig">schemaForClass(Class)</code>
+            <p class="tagline">Descriptive JSON Schema (draft 2020-12) of what enforcement accepts.</p>
+            <p>It <strong>under-claims rather than over-claims</strong>: the schema never asserts more than enforcement
+              checks. A constrained constructor adds a <code>constructor</code> annotation (its argument tuple); the
+              instance root is unchanged.</p>
+          </div>
+          <div class="member" id="m-generateschema">
+            <h3><code>schemaForContracts()</code> · <code>serializeSchema(…)</code> · <code>generateSchema(opts?)</code></h3>
+            <code class="sig">schemaForContracts()   serializeSchema(schema | schemas, options?)   generateSchema(options?)</code>
+            <p class="tagline">The whole registry, serialized.</p>
+            <p><code>schemaForContracts</code> is every contracted class; <code>serializeSchema</code> is stable JSON
+              serialization; <code>generateSchema</code> is the two in one call — what <code>adorn schema</code> runs
+              (see <a href="/reference/cli.html">CLI &amp; gotchas</a>).</p>
+          </div>
+        </section>
+
+        <section id="docs">
+          <h2>Markdown docs</h2>
+          <div class="member" id="m-documentclass">
+            <h3><code>documentClass(Class)</code> · <code>documentContracts()</code></h3>
+            <code class="sig">documentClass(Class): ClassDoc   documentContracts(): ClassDoc[]</code>
+            <p class="tagline">The docs model for one class, or every contracted class.</p>
+            <p>A contracted constructor is <code>ClassDoc.construction</code>, rendered as <code>new Class(...)</code>
+              above the methods. Each <code>ParameterDoc</code> says where its name came from (<code>nameSource</code>:
+              declared, parsed or none).</p>
+          </div>
+          <div class="member" id="m-rendermarkdown">
+            <h3><code>renderMarkdown(classes, opts?)</code> · <code>generateMarkdown(opts?)</code></h3>
+            <code class="sig">renderMarkdown(classes, options?)   generateMarkdown(options?)</code>
+            <p class="tagline">Render docs models to Markdown.</p>
+            <p><code>generateMarkdown</code> is <code>documentContracts</code> + <code>renderMarkdown</code> — what
+              <code>adorn docs</code> runs.</p>
+          </div>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/descriptors.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Descriptors &amp; values</span>
+          </a>
+          <a class="navcard next" href="/reference/observability.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Observability</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

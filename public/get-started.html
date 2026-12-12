@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get started | adorn reference</title>
+  <meta name="description" content="Install adorn, enable decorator syntax, write your first contracted method, call it, and project the same declaration to a JSON Schema, Markdown docs and an LLM tool schema.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/get-started">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · guide</p>
+        <h1>Get started</h1>
+        <p class="lede">Install adorn, enable decorator syntax, write one contracted method, and watch invalid input
+          stop at the boundary — then project that same declaration to a JSON Schema, Markdown docs and an LLM tool
+          schema, none of which can disagree with the enforcement.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html" aria-current="page">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#entry-points">Entry points</a></li>
+          <li><a href="#enable">Enable decorators</a></li>
+          <li><a href="#contract">Contract a method</a></li>
+          <li><a href="#call">Call it</a></li>
+          <li><a href="#project">Project the contract</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / get started</p>
+
+        <section id="install">
+          <h2>Install</h2>
+          <figure class="code"><div class="code-head"><span>terminal</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="bash">
+npm i adorn
+</pre></figure>
+          <p>The only runtime dependency is <code>tslib</code>. adorn ships <strong>dual ESM + CommonJS</strong> through
+            its <code>exports</code> map (<code>import</code> → a tree-shakeable ESM build, <code>require</code> →
+            CommonJS, one shared set of <code>.d.ts</code>) and supports Node.js 20.19 and later (CI runs 20.19, 22 and
+            24). The ESM build shares one core across its entry points, so importing <code>adorn</code> and any subpath
+            loads one copy, as CommonJS always did; a dual-loaded ESM and CommonJS copy also shares one registry.</p>
+        </section>
+
+        <section id="entry-points">
+          <h2>Entry points</h2>
+          <p>The root is the authoring surface. The rest of the API sits on subpaths, so a consumer imports only what
+            it uses, and each subpath also exports the types for what it holds.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Entry point</th><th>What it holds</th></tr></thead>
+              <tbody>
+                <tr><td style="white-space:nowrap"><code>adorn</code></td><td>Decorators, the descriptor namespaces and the <code>Contracts</code> facade, <code>contract</code> / <code>contract.checked</code>, <code>Verify</code> / <code>Enforce</code>, <code>defineConstraint</code>, and the configuration setters.</td></tr>
+                <tr><td style="white-space:nowrap"><code>adorn/schema</code></td><td>The <a href="/reference/projections.html">projections</a>: <code>toolSchemaForMethod</code>, <code>toolSchemaForFunction</code>, <code>toolSchemaFrom</code>, <code>schemaForClass</code> and the docs generators.</td></tr>
+                <tr><td style="white-space:nowrap"><code>adorn/introspection</code></td><td>The registry reads, <code>parameterNameOf</code>, the shared evaluators, <code>normalise</code> / <code>sameNormalForm</code>, and the breaking-change checks <code>contractDiff</code> / <code>contractSnapshot</code> / <code>fragmentImplies</code>.</td></tr>
+                <tr><td style="white-space:nowrap"><code>adorn/observe</code></td><td>Observation plumbing: <code>getObservationSink</code>, <code>nextCallId</code>, <code>settle</code>, <code>violationFromCheck</code>, <code>numericBoundOf</code>.</td></tr>
+                <tr><td style="white-space:nowrap"><code>adorn/privacy</code></td><td>The privacy-review projection: <code>telemetryForClass</code>, <code>generateTelemetryReport</code>.</td></tr>
+                <tr><td style="white-space:nowrap"><code>adorn/test</code><br><code>adorn/otel</code><br><code>adorn/eslint</code></td><td>The add-ons (<a href="/reference/testing.html">property-based testing</a>, <a href="/reference/observability.html">OpenTelemetry</a>, and the build-time <a href="/lint/">contract lint</a>), each behind an optional peer dependency.</td></tr>
+                <tr><td style="white-space:nowrap"><code>adorn/package.json</code></td><td>The package manifest, so a consumer can record which adorn it ran: <code>require('adorn/package.json').version</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="enable">
+          <h2>Enable decorators</h2>
+          <figure class="code"><div class="code-head"><span>tsconfig.json</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="json">
+{ "compilerOptions": { "experimentalDecorators": true } }
+</pre></figure>
+          <p>Decorator <em>syntax</em> needs only <code>experimentalDecorators</code>. <code>emitDecoratorMetadata</code>
+            and <code>reflect-metadata</code> are optional and purely cosmetic: together they fill the inferred
+            <code>Type</code> column in generated docs from <code>design:paramtypes</code>, and nothing else —
+            enforcement, every projection and the tool schemas read the reified descriptor, not reflected metadata. Any
+            <code>experimentalDecorators</code>-capable compiler works; for that optional <code>Type</code> column,
+            <code>tsc</code>, ts-node, ts-jest and <strong>SWC</strong> (<code>legacyDecorator</code> +
+            <code>decoratorMetadata</code>) emit the metadata, while esbuild, Vite and Bun don't. The descriptor-first
+            path (<code>Verify</code>, <code>contract()</code>, <code>toolSchemaFrom</code>) works with no flags at all.</p>
+        </section>
+
+        <section id="contract">
+          <h2>Contract a method</h2>
+          <figure class="code"><div class="code-head"><span>weather.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import {
+    Contract, Describe, Name, NotEmpty, OneOf,
+    GreaterThanEqual, LessThanEqual,
+} from 'adorn';
+
+@Contract()
+export class WeatherService {
+    getWeather(
+        @Name('location') @Describe('the city to look up') @NotEmpty() location: string,
+        @Name('unit') @OneOf(['celsius', 'fahrenheit']) unit: string,
+        @Name('days') @GreaterThanEqual(1) @LessThanEqual(7) days: number,
+    ): string {
+        return `${days}-day forecast for ${location} in ${unit}`;
+    }
+}
+</pre></figure>
+          <p>Every parameter of a contracted method is typed by a decorator that states what it holds: a
+            <a href="/reference/constraints.html">constraint</a>, or <code>@Defined()</code> for a value adorn can't type
+            further, such as a store or a framework object. An untyped parameter throws a <code>TypeError</code> naming
+            it when the class is installed, and a call that passes more arguments than the signature declares is refused
+            before the body. <code>@Name</code> declares each parameter's name, which keys the tool schema below and
+            survives minification (see <a href="/reference/fields.html#names">Parameter names</a>).</p>
+        </section>
+
+        <section id="call">
+          <h2>Call it — invalid input never reaches the body</h2>
+          <figure class="code"><div class="code-head"><span>usage.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const weather = new WeatherService();
+
+weather.getWeather('Lisbon', 'celsius', 3);   // ok — the body runs
+weather.getWeather('Lisbon', 'celsius', 99);  // throws: 'days' must be ≤ 7; the body never runs
+</pre></figure>
+          <div class="callout">
+            <strong>Prefer a value to an exception?</strong>
+            <p>Validate untrusted input first with <code>Verify.check(descriptor, 'name', value)</code>, which returns
+              <code>{ok, value}</code> or <code>{ok: false, path, expected, message}</code> instead of throwing. See
+              <a href="/reference/descriptors.html#values">Working with values</a>.</p>
+          </div>
+        </section>
+
+        <section id="project">
+          <h2>Project the same contract</h2>
+          <figure class="code"><div class="code-head"><span>projections.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { schemaForClass, documentClass, renderMarkdown, toolSchemaForMethod } from 'adorn/schema';
+
+// One declaration, read many ways — none can disagree:
+const schema = schemaForClass(WeatherService);                 // descriptive JSON Schema (2020-12)
+const docs = renderMarkdown([documentClass(WeatherService)]);  // Markdown documentation
+const tool = toolSchemaForMethod(WeatherService, 'getWeather', {
+    description: 'Look up a weather forecast.',                 // the prescriptive LLM tool schema
+});
+</pre></figure>
+          <div class="callout">
+            <strong>One application: an LLM tool</strong>
+            <p>Hand <code>tool</code> to a function-calling API as the tool's <code>parameters</code> (subject to the
+              provider's dialect; add <code>{ provider: 'openai', strict: true }</code> for OpenAI strict mode). When
+              the model replies, route its arguments back through <code>new WeatherService().getWeather(...)</code> —
+              the <em>same</em> contract that produced the schema rejects a bad reply before the body runs. See
+              <a href="/reference/projections.html">Projections</a>.</p>
+          </div>
+          <p>To try all of this live, open the <a href="/playground.html">playground</a>.</p>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Overview</span>
+          </a>
+          <a class="navcard next" href="/reference/constraints.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Constraints</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Introspection &amp; diff | adorn reference</title>
+  <meta name="description" content="Read the contract registry, run the same oracles enforcement runs, and tell whether a change between two versions of a contract is breaking — getContracts and the effective-contract family, evaluatePreconditions, contractDiff, contractSnapshot and fragmentImplies.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/introspection">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · introspection</p>
+        <h1>Introspection &amp; diff</h1>
+        <p class="lede">Every contract is registered, so it can be read back: what one method declares, what's in force
+          across a prototype chain, and the same oracles the runtime wrapper runs. On top of that sits contract diff —
+          whether a change between two versions is breaking, proved with a witness run through both.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html" aria-current="page">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#registry">The registry</a></li>
+          <li><a href="#effective">Effective contracts</a></li>
+          <li><a href="#oracles">Oracles</a></li>
+          <li><a href="#diff">Contract diff</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / introspection &amp; diff</p>
+
+        <section id="registry">
+          <h2>The registry</h2>
+          <p>Every <code>@Contract()</code> class registers what it declares. These reads live on
+            <code>adorn/introspection</code>.</p>
+          <div class="member" id="m-getcontracts">
+            <h3><code>getContracts</code> · <code>getContract</code> · <code>getContractedClasses</code> · <code>getContractsForClass</code></h3>
+            <code class="sig">getContracts(target)   getContract(target, key)   getContractedClasses()   getContractsForClass(Class)</code>
+            <p class="tagline">What a class or prototype declares, and the set of registered classes.</p>
+            <p><code>getContractedClasses()</code> lists every class registered for projection; a class
+              <code>@Contract()</code> wrapped for construction is listed as the
+              <a href="/reference/fields.html#subclass">validating subclass</a>.</p>
+          </div>
+          <div class="member" id="m-getfieldcontracts">
+            <h3><code>getFieldContract</code> · <code>getFieldContracts</code> · <code>getFieldContractsForClass</code></h3>
+            <code class="sig">getFieldContract(target, field)   getFieldContracts(target)   getFieldContractsForClass(Class)</code>
+            <p class="tagline">The field contracts a class or prototype declares.</p>
+          </div>
+          <div class="member" id="m-parameternameof">
+            <h3><code>parameterNameOf(target, key, index)</code></h3>
+            <code class="sig">parameterNameOf(target, key, index): {name, source} | undefined</code>
+            <p class="tagline">A parameter's name as every projection reads it.</p>
+            <p>The effective <code>@Name</code> (<code>source: 'declared'</code>), else the name read from the method's
+              source text (<code>source: 'parsed'</code> — a label only, since a minifier renames it). <code>key</code>
+              is a method name, or <code>'constructor'</code> with the class as <code>target</code>.</p>
+          </div>
+        </section>
+
+        <section id="effective">
+          <h2>Effective contracts</h2>
+          <p>A contract can be strengthened by a subclass, so what's <em>in force</em> for a target is the union across
+            its prototype chain. The <code>getEffective*</code> family answers that.</p>
+          <div class="member" id="m-effective">
+            <h3>The <code>getEffective*</code> family</h3>
+            <code class="sig">getEffectiveContract(t, method)   getEffectiveParameterConstraints(t, method, i)   getEffectiveFieldContract(t, field)   getEffectiveFieldConstraints(t, field)   getEffectivePreconditions / getEffectivePostconditions / getEffectiveEnablednessGuards(t, method)</code>
+            <p class="tagline">What is actually in force, unioned across the prototype chain.</p>
+            <p>Each answers one slice: the whole method contract, a single parameter's constraints, a field's contract
+              or constraints, and the effective <code>@Requires</code> / <code>@Returns</code>+<code>@Ensures</code> /
+              <code>@EnabledWhen</code> for a method.</p>
+          </div>
+        </section>
+
+        <section id="oracles">
+          <h2>Oracles</h2>
+          <div class="member" id="m-oracles">
+            <h3><code>evaluatePreconditions</code> · <code>evaluatePostconditions</code> · <code>evaluateEnabledness</code></h3>
+            <code class="sig">evaluatePreconditions(preconditions, args)   evaluatePostconditions(postconditions, result, args)   evaluateEnabledness(guards, self, args)</code>
+            <p class="tagline">The same functions the runtime wrapper runs — so a checker checks exactly what enforcement enforces.</p>
+            <p>These are the shared evaluators behind <code>@Requires</code>, <code>@Returns</code>/<code>@Ensures</code>
+              and <code>@EnabledWhen</code>. The fuzzer runs them, so there is one definition of "satisfied", not two.</p>
+          </div>
+        </section>
+
+        <section id="diff">
+          <h2>Contract diff</h2>
+          <p><code>contractDiff(old, next)</code> answers whether a change between two versions of a contract is
+            breaking. Each position of the new input contract (<code>params[i]</code>, <code>signature</code>,
+            <code>requires[j]</code>) and of the old output contract (<code>returns</code>, <code>ensures[j]</code>) is
+            <code>compatible</code> (proved), <code>breaking</code> (with the direction, <code>narrowed-input</code> or
+            <code>widened-output</code>, and a witness run through the real checks of both versions), or
+            <code>unknown</code> (with the reason). Closures and <code>Old(...)</code> clauses are never proved.</p>
+          <figure class="code"><div class="code-head"><span>two descriptors, as an input and as a return</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+contractDiff(N.Between(0, 10), N.Between(0, 5));
+// { verdict: 'breaking', positions: [{ position: 'value', direction: 'narrowed-input', witness: { value: 10 }, … }] }
+contractDiff(N.Between(0, 10), N.Between(0, 5), { as: 'output' });
+// { verdict: 'compatible', … }   // ◆
+
+fragmentImplies(N.Between(0, 5), N.Between(0, 10));   // { verdict: 'implies' }
+fragmentImplies(N.Between(0, 10), N.Between(0, 5));   // { verdict: 'does-not-imply', witness: 10 }
+</pre></figure>
+          <div class="member" id="m-contractsnapshot">
+            <h3><code>contractSnapshot(…)</code></h3>
+            <code class="sig">contractSnapshot(fn | spec | json)   contractSnapshot(Class.prototype, 'method')   contractSnapshot(Class, 'constructor')</code>
+            <p class="tagline">A contract as plain JSON, to store with a release and diff later.</p>
+            <p>Records the signature (<code>arity</code>, <code>extraArgs</code>), each declared parameter name and, for
+              an installed method or constructor, its <code>trust</code> — so what an old caller could pass is read from
+              the old version's enforcement, never from a function's source. Diffing a constructor snapshot reports a
+              new required parameter as breaking and a new optional one as compatible.</p>
+          </div>
+          <div class="member" id="m-contractdiff">
+            <h3><code>contractDiff(old, next, opts?)</code></h3>
+            <code class="sig">contractDiff(old, next, {as?: 'input' | 'output', calls?: 'named' | 'positional'})</code>
+            <p class="tagline">Is a change breaking? Proved per position, with a checked witness.</p>
+            <p>Declared names have a band of their own, <code>name[i]</code>: renaming or dropping a declared name is
+              <code>breaking</code> (<code>renamed-input</code>, witness <code>{name: {before, after}}</code>) because it
+              breaks a caller that sends arguments by name, such as a model calling a tool; adding one is
+              <code>compatible</code>. Pass <code>{calls: 'positional'}</code> when every caller is positional, and a
+              rename is <code>compatible</code>. Takes snapshots, stored JSON, <code>contract()</code> functions, specs
+              or two descriptors.</p>
+          </div>
+          <div class="member" id="m-fragmentimplies">
+            <h3><code>fragmentImplies(a, b)</code></h3>
+            <code class="sig">fragmentImplies(a, b)</code>
+            <p class="tagline">Whether every value <code>a</code> accepts also satisfies <code>b</code>.</p>
+            <p><code>implies</code>, <code>does-not-imply</code> with a checked witness, or <code>unknown</code> with the
+              reason. Numeric intervals, code-point lengths, literal text, <code>OneOf</code> / <code>Const</code> /
+              <code>Bool</code>, <code>Nullable</code>, <code>ArrayOf</code> and <code>Fields</code> (exact or open) are
+              read; any other descriptor is matched only by identity. The normal-form helpers
+              <a href="/reference/conditions.html#normalise"><code>normalise</code></a> and
+              <code>sameNormalForm</code> tell a reworded relational clause from a changed one. Guide:
+              <a href="https://github.com/natwhite/adorn/blob/master/docs/contract-diff.md">docs/contract-diff.md</a>.</p>
+          </div>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/privacy.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Privacy</span>
+          </a>
+          <a class="navcard next" href="/reference/testing.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Testing</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

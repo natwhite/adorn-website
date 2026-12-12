@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLI &amp; gotchas | adorn reference</title>
+  <meta name="description" content="The three CLI commands — adorn docs, adorn schema and the static adorn check — the subpath add-ons and their peer dependencies, the practical gotchas that bite in real projects, and what changed upgrading from 0.4 to 0.5.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/cli">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · cli</p>
+        <h1>CLI &amp; gotchas</h1>
+        <p class="lede">Three commands project your contracts to docs and schemas and catch privacy leaks statically; the
+          add-ons ship in the package behind their peer dependencies. This page also collects the things that bite in
+          real projects, and what changed from 0.4.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html" aria-current="page">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#cli">The commands</a></li>
+          <li><a href="#addons">Add-ons &amp; peers</a></li>
+          <li><a href="#gotchas">Gotchas</a></li>
+          <li><a href="#upgrading">Upgrading from 0.4</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / cli &amp; gotchas</p>
+
+        <section id="cli">
+          <h2>The commands</h2>
+          <figure class="code"><div class="code-head"><span>terminal</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="bash">
+adorn docs   --out CONTRACTS.md src/tools/*.ts   # Markdown documentation
+adorn schema --out schema.json  src/tools/*.ts   # JSON Schema (draft 2020-12)
+adorn check  tsconfig.json                       # @Sensitive values reaching an adorn emitter
+</pre></figure>
+          <p><code>docs</code> and <code>schema</code> <strong>load, then project</strong>: they <code>require</code>
+            each entry so its decorators run, which means importing executes the module, side effects included.
+            <code>.ts</code> entries need <code>ts-node</code> and <code>typescript</code> in your project.
+            <code>check</code> is static: it never runs your code, and it exits non-zero if it finds a leak — so it
+            belongs in CI. <code>docs</code> runs <a href="/reference/projections.html#docs"><code>generateMarkdown</code></a>,
+            <code>schema</code> runs <a href="/reference/projections.html#schema"><code>generateSchema</code></a>, and
+            <code>check</code> builds on the <a href="/reference/privacy.html#review">privacy review</a>.</p>
+        </section>
+
+        <section id="addons">
+          <h2>Add-ons &amp; peers</h2>
+          <p>All three add-ons ship inside the package as subpath exports. Importing the root never loads them, and each
+            needs its peer dependencies only when you use it.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Subpath</th><th>Needs</th><th>For</th></tr></thead>
+              <tbody>
+                <tr><td><code>adorn/test</code></td><td><code>fast-check</code></td><td><a href="/reference/testing.html">Property-based testing</a> against the contract.</td></tr>
+                <tr><td><code>adorn/otel</code></td><td><code>@opentelemetry/api</code></td><td><a href="/reference/observability.html#otel">Bridging the observation stream</a> to OpenTelemetry.</td></tr>
+                <tr><td><code>adorn/eslint</code></td><td><code>eslint</code>, <code>typescript-eslint</code></td><td><a href="/lint/">A typed lint</a> that moves refusals and unenforced contracts to build time.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The other subpaths — <code>adorn/schema</code>, <code>adorn/introspection</code>, <code>adorn/observe</code>
+            and <code>adorn/privacy</code> — have no peer dependencies.</p>
+        </section>
+
+        <section id="gotchas">
+          <h2>Gotchas</h2>
+          <ul class="gotchas">
+            <li><strong><code>@Contract()</code> is required.</strong> Without it, constraints are neither enforced nor
+              projected. adorn warns in development, and the lint's <a href="/lint/">unenforced-contract</a> rule catches
+              it at build time.</li>
+            <li><strong>Decorator order with <code>@Validate()</code>.</strong> Method decorators it should see must sit
+              <em>below</em> it; a <code>@Requires</code>, <code>@Ensures</code>, <code>@Returns</code>,
+              <code>@EnabledWhen</code> or parameter decorator written above it throws at declaration instead of being
+              silently unenforced. Class-level <code>@Contract()</code> doesn't care about order.</li>
+            <li><strong>TypeScript defaults are honored.</strong>
+              <code>f(@GreaterThanEqual(1000) t = 30_000)</code> called as <code>f()</code> uses the default. A
+              defaulted parameter still needs a type to be in the signature; add
+              <a href="/reference/composition.html#m-default"><code>@Default(30_000)</code></a> to publish the default
+              to the schema, or <code>@Optional()</code>.</li>
+            <li><strong>A TypeScript default and <code>@Default</code> can disagree.</strong>
+              <code>@Default(10) x = 20</code> publishes 10 and runs with 20. adorn doesn't reconcile the descriptor
+              with TypeScript.</li>
+            <li><strong><code>@Contract()</code> may return a subclass.</strong> With a constructor or field contract,
+              the class name is bound to a <a href="/reference/fields.html#subclass">validating subclass</a>. Code that
+              compares <code>Object.getPrototypeOf(Class.prototype)</code> or needs the class exactly as written uses
+              <code>@Contract({construction: 'none'})</code>.</li>
+            <li><strong>Tool schemas need declared names.</strong>
+              <a href="/reference/projections.html#m-toolschemaformethod"><code>toolSchemaForMethod</code></a> throws
+              for a parameter with no <a href="/reference/fields.html#names"><code>@Name</code></a>, since a name read
+              from the source changes under a minifier.</li>
+            <li><strong><code>static #private</code> blocks class decorators</strong> (TS18036). Move it to module
+              scope.</li>
+            <li><strong><code>@NotEmpty()</code> accepts whitespace.</strong> Pair it with <code>@Matches(/\S/)</code>
+              when blank input should fail.</li>
+            <li><strong>Extra arguments are refused.</strong> A contracted function handed to <code>.map(fn)</code>
+              receives <code>(value, index, array)</code> and is refused past its
+              <a href="/reference/descriptors.html#signatures">signature</a>. Wrap it in an arrow, or opt out with
+              <code>extraArgs: 'allow'</code>.</li>
+          </ul>
+        </section>
+
+        <section id="upgrading">
+          <h2>Upgrading from 0.4</h2>
+          <p>Add <a href="/reference/fields.html#names"><code>@Name</code></a> to the parameters of every method you
+            project as a tool, and to every disclosed parameter whose OpenTelemetry attribute a dashboard reads; drop the
+            name argument from <a href="/reference/privacy.html#m-telemetry"><code>@Telemetry</code></a>; and assign
+            every required field contract in the constructor, or mark it
+            <a href="/reference/composition.html#m-optional"><code>@Optional()</code></a>. Each breaking entry in the
+            <a href="https://github.com/natwhite/adorn/blob/master/CHANGELOG.md">changelog</a> carries its migration
+            line.</p>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/configuration.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Configuration</span>
+          </a>
+          <a class="navcard next" href="/reference/">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">API index</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -166,9 +166,31 @@
     reveals.forEach((el) => el.classList.add('visible'));
   }
 
+  /* ---------- docs pages: relocate the on-this-page list under the active nav item ----------
+     On a .has-tree page the left .docnav is the page tree; move the page's .toc <ol> into a
+     .nav-toc under the current nav item so the centre column fills the width (no right rail). */
+  if (document.querySelector('.doc-layout')) document.body.classList.add('docs-page');
+  (() => {
+    const pageNav = document.querySelector('.docnav');
+    const tocHost = document.querySelector('.toc');
+    if (!pageNav || !tocHost) return;
+    const activeNavLink = pageNav.querySelector('a[aria-current="page"]');
+    const tocList = tocHost.querySelector('ol');
+    if (!activeNavLink || !tocList) return;
+    const navToc = document.createElement('div');
+    navToc.className = 'nav-toc';
+    const label = document.createElement('p');
+    label.className = 'nav-toc-label';
+    label.textContent = 'On this page';
+    navToc.appendChild(label);
+    navToc.appendChild(tocList); // moves the <ol> out of the aside into the nav
+    activeNavLink.insertAdjacentElement('afterend', navToc);
+    tocHost.parentNode?.removeChild(tocHost);
+  })();
+
   /* ---------- table-of-contents scroll spy ---------- */
 
-  const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const tocLinks = [...document.querySelectorAll('.toc a[href^="#"], .nav-toc a[href^="#"]')];
   if (tocLinks.length && 'IntersectionObserver' in window) {
     const byId = new Map(tocLinks.map((a) => [a.getAttribute('href').slice(1), a]));
     const spy = new IntersectionObserver((entries) => {

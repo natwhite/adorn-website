@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Descriptors &amp; values | adorn reference</title>
+  <meta name="description" content="Constraints as data: the descriptor namespaces, the Contracts facade, your own first-class constraints with defineConstraint, and the value-level API — Verify, contract() and contract.checked, toolSchemaFrom, and the signature slot rules.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/descriptors">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · descriptors</p>
+        <h1>Descriptors &amp; values</h1>
+        <p class="lede">Every constraint is a value you can hold, store and compose. The namespaces and the
+          <code>Contracts</code> facade build those values; <code>Verify</code> and <code>contract()</code> apply them
+          where there's no signature to decorate; and <code>defineConstraint</code> makes your own rule project like a
+          built-in.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html" aria-current="page">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#namespaces">Descriptor namespaces</a></li>
+          <li><a href="#facade">The Contracts facade</a></li>
+          <li><a href="#custom">Your own constraints</a></li>
+          <li><a href="#values">Working with values</a></li>
+          <li><a href="#signatures">Signatures</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / descriptors &amp; values</p>
+
+        <section id="namespaces">
+          <h2>Descriptor namespaces</h2>
+          <p>Each decorator has a descriptor twin in a namespace grouped by the type it constrains. These are the same
+            records the decorators store — hold them as data, pass them around, <code>Verify.check</code> them, nest
+            them, and project them.</p>
+          <div class="member" id="m-number"><h3><code>NumberContracts</code></h3>
+            <code class="sig">NumberContracts.Between(1, 10) | .GreaterThan(n) | .Integer() | .Finite() | …</code>
+            <p>Numeric descriptors as plain data, the same ones <a href="/reference/constraints.html#numeric">the numeric decorators</a> record.</p></div>
+          <div class="member" id="m-string"><h3><code>StringContracts</code></h3>
+            <code class="sig">StringContracts.NotEmpty() | .Uuid() | .Matches(re) | .StartsWith(p) | .EndsWith(s) | .Contains(part) | .Format(name)</code>
+            <p>String length, pattern and format descriptors. Lengths count Unicode code points.
+              <code>StartsWith</code>, <code>EndsWith</code> and <code>Contains</code> compare literal text by UTF-16
+              code units (case-sensitive, no normalisation or trimming) and project to an escaped, anchored
+              <code>pattern</code> — literal text is descriptor-only, with no decorator form.</p></div>
+          <div class="member" id="m-enum"><h3><code>EnumContracts</code></h3>
+            <code class="sig">EnumContracts.OneOf([...]) | .Const(v)</code>
+            <p>Membership descriptors, including runtime enums no decorator could express (<code>OneOf(availableSlots)</code>).</p></div>
+          <div class="member" id="m-array-object"><h3><code>ArrayContracts</code> · <code>ObjectContracts</code> · <code>NullableContracts</code></h3>
+            <code class="sig">ArrayContracts.ArrayOf(item, opts?)   ObjectContracts.Fields({...}, {extra?}) | .Shape(Cls) | .Dictionary(v)   NullableContracts.Nullable(item)</code>
+            <p>The composition descriptors — see <a href="/reference/composition.html">Composition &amp; markers</a>.
+              <code>ObjectContracts.Fields</code> is the optional-aware, exact-by-default object literal used to
+              validate tool-call arguments.</p></div>
+          <div class="member" id="m-value-bool"><h3><code>ValueContracts</code> · <code>BooleanContracts</code></h3>
+            <code class="sig">ValueContracts.Defined() | .Func()   BooleanContracts.Bool()</code>
+            <p><code>Defined()</code> accepts any value except <code>undefined</code>; <code>Func()</code> accepts a
+              function (schema fragments <code>{}</code> and <code>{not: {}}</code>). <code>Bool()</code> is the boolean
+              primitive — the data behind <code>Contracts.bool</code>. All are stored, rehydrated, generated by
+              <a href="/reference/testing.html">adorn/test</a> and read by <code>contractDiff</code>.</p></div>
+          <div class="member" id="m-time"><h3><code>TimeContracts</code></h3>
+            <code class="sig">TimeContracts.Date({min?, max?}) | .Timestamp({min?, max?}) | .Duration({min?, max?}) | .LessThan('timestamp', left, right) | …</code>
+            <p>Dates (RFC 3339 full-date), timestamps (RFC 3339 date-time, offset applied) and ISO 8601 durations read
+              as exact instants and lengths, with optional inclusive bounds in the same text form. A value that is not a
+              valid time is refused, never coerced, and a leap second or a sub-millisecond fraction is refused. The
+              comparators <code>Equal</code> … <code>GreaterThanEqual(type, left, right)</code> compare two operands as
+              times in a <a href="/reference/conditions.html#relations">pre- or postcondition</a>, where
+              <code>RelationContracts.LessThan</code> would compare the strings; pass one as <code>{relation: d}</code>.</p></div>
+        </section>
+
+        <section id="facade">
+          <h2>The <code>Contracts</code> facade</h2>
+          <div class="member" id="m-contracts">
+            <h3><code>Contracts</code></h3>
+            <code class="sig">Contracts.number.between(1, 10) | .string.uuid() | .enum([...]) | .array(item) | .nullable(d) | .object({...}, {extra?}) | .defined() | .func() | .relation.lessThan(a, b) | .time.timestamp()</code>
+            <p class="tagline">One fluent facade over the <code>*Contracts</code> namespaces, grouped by the type they constrain.</p>
+            <p>The same factories under one entry point, in lowercase names — a second spelling, not a second
+              implementation. <code>Contracts.relation</code> and <code>Contracts.time</code> hold the
+              <code>RelationContracts</code> and <code>TimeContracts</code> members. Usable anywhere a descriptor is:
+              <code>Verify.check</code>, <code>contract()</code>, <code>toolSchemaFrom</code>.</p>
+          </div>
+        </section>
+
+        <section id="custom">
+          <h2>Your own constraints</h2>
+          <div class="member" id="m-defineconstraint">
+            <h3><code>defineConstraint({...})</code></h3>
+            <code class="sig">defineConstraint({kind, constraint, derive, describe, schema?, arbitrary?, locate?})</code>
+            <p class="tagline">A first-class reified constraint that projects and validates exactly like a built-in.</p>
+            <p>Define it once and it stores, describes, projects to a schema, generates in the fuzzer and round-trips
+              through JSON like any native descriptor. Wrap it as a field decorator with
+              <a href="/reference/fields.html#m-createfielddecorator"><code>CreateFieldDecorator</code></a>.</p>
+          </div>
+          <div class="member" id="m-constraintfromjson">
+            <h3><code>constraintFromJSON(json)</code></h3>
+            <code class="sig">constraintFromJSON(json)</code>
+            <p class="tagline">Rehydrates a constraint descriptor from its serialized JSON form.</p>
+            <p>By its registered identity — the inverse of the round-trip <code>defineConstraint</code> sets up.</p>
+          </div>
+        </section>
+
+        <section id="values">
+          <h2>Working with values</h2>
+          <p>Use these when there's no signature to decorate. They take the same descriptors and run the same oracles,
+            as functions.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Function</th><th>Use it for</th></tr></thead>
+              <tbody>
+                <tr><td><code>Verify.check(d, name, value)</code></td><td>Untrusted input as a value, such as an HTTP 400. Narrows <code>unknown</code> and reports <code>path</code> and <code>expected</code>; inside a composite, <code>rejectedBy</code> names the inner rule that refused.</td></tr>
+                <tr><td><code>Verify.that(d, name, value)</code></td><td>The same check, but it throws, returning the narrowed value on success.</td></tr>
+                <tr><td><code>toolSchemaFrom({name, description, params}, opts)</code></td><td>Tool schemas whose permitted values are known only at runtime.</td></tr>
+                <tr><td><code>contract(spec, fn)</code></td><td>Enforcing params, requires, ensures and returns on a plain function, sync or async. <code>params</code> is the signature: one typed slot per parameter.</td></tr>
+                <tr><td><code>contract.checked(spec, fn)</code></td><td>The non-throwing twin of <code>contract()</code>. Each call returns a <code>ContractVerdict</code> as a value instead of throwing.</td></tr>
+                <tr><td><code>violationFromCheck(result)</code></td><td>Emitting a functional refusal on the observation stream.</td></tr>
+                <tr><td><code>numericBoundOf(facts)</code></td><td>Reading a refusal by a numeric bound as data. From <code>adorn/observe</code>.</td></tr>
+                <tr><td><code>defineConstraint({...})</code></td><td>Your own first-class constraint, which projects like a built-in.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>contract.checked(spec, fn)</code> runs the same bands through the same oracles and builds any failure
+            through the same builders, but each call returns a <code>ContractVerdict</code> as data rather than throwing,
+            and it touches no global state (never the violation policy, never the sink). A verdict is
+            <code>{ok: true, value}</code> on success, <code>{ok: false, band, index, id?, facts, value?, message}</code>
+            on a contract failure, or <code>{ok: false, band: 'body', error}</code> when the body itself throws.
+            <code>{evaluate: 'all'}</code> collects every failure rather than only the first. Because both paths share
+            those builders, a verdict consumer and a thrown violation can't disagree.</p>
+          <figure class="code"><div class="code-head"><span>a verdict as data, nothing thrown</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const settle = contract.checked(
+    {
+        params: [NumberContracts.Finite(), NumberContracts.Finite()],
+        returns: NumberContracts.GreaterThanEqual(0),
+    },
+    (amount: number, balance: number) =&gt; balance - amount,
+);
+
+settle(30, 100);     // { ok: true, value: 70, … }
+settle(150, 100);    // { ok: false, band: 'returns', facts, value: -50, message, … }
+settle(30, 100, 5);  // { ok: false, band: 'params', index: 2, facts: { constraint: 'signature.arity', … }, … }   // ◆
+</pre></figure>
+          <figure class="code"><div class="code-head"><span>per-session tool</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const params = {
+    slotId: EnumContracts.OneOf(availableSlots),  // known only now
+    partySize: NumberContracts.Between(1, 8),
+};
+const schema = toolSchemaFrom({ name: 'book', params }, { provider: 'openai', strict: true });
+const reply = Verify.check(ObjectContracts.Fields(params), 'args', modelArgs);
+</pre></figure>
+          <p><code>contractSpecOf(fn)</code> reads back the spec a <code>contract()</code>-wrapped function carries, for
+            the fuzzer and other tooling. To try this live, use the <a href="/playground.html">playground</a>.</p>
+        </section>
+
+        <section id="signatures">
+          <h2>Signatures</h2>
+          <p>A contract's signature is its typed parameter list. For <code>contract()</code> and
+            <code>contract.checked</code> it is <code>params</code> (no <code>params</code> is a function of no
+            arguments); for a decorated method it is one past its highest typed position, never
+            <code>Function.length</code>, so a wrapping decorator can't change it. A call that passes more arguments than
+            that (a trailing <code>undefined</code> isn't counted) is refused before the body, in the params band,
+            blaming the caller, with the value-free facts <code>{constraint: 'signature.arity', params: {max}}</code>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>A <code>params</code> slot (<code>ParamSlot</code>)</th><th>Means</th></tr></thead>
+              <tbody>
+                <tr><td><code>d</code></td><td>Required, checked against descriptor <code>d</code>.</td></tr>
+                <tr><td><code>{ descriptor: [a, b] }</code></td><td>A stack at one position, checked in order. A bare array is refused.</td></tr>
+                <tr><td><code>{ descriptor: d, optional: true }</code></td><td>An absent or <code>undefined</code> argument passes; a present value, <code>null</code> included, is checked. A required slot after an optional one is refused.</td></tr>
+                <tr><td><code>Contracts.defined()</code></td><td>Any value except <code>undefined</code>, for a value adorn can't type. <code>{descriptor: Contracts.defined(), optional: true}</code> is any value, absence included.</td></tr>
+                <tr><td><code>{ descriptor: d, name: 'city' }</code></td><td>Declares the parameter's name (with <code>optional</code> too, if needed). See <a href="/reference/fields.html#names">Parameter names</a>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A <code>null</code>, a hole, a closure or any other non-descriptor slot throws at declaration, as does a
+            function whose <code>length</code> exceeds <code>params</code>, or a clause that reads an argument past the
+            signature. To hand a function extra arguments on purpose, such as a callback given to
+            <code>Array.prototype.map</code>, pass <code>extraArgs: 'allow'</code> on the spec, on
+            <code>@Contract()</code> or on <code>@Validate()</code> (the <code>ContractOptions</code> type; its values
+            are the <code>ExtraArgs</code> type, <code>'refuse' | 'allow'</code>).</p>
+          <figure class="code"><div class="code-head"><span>one typed slot per parameter</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const reschedule = contract(
+    {
+        params: [
+            Contracts.defined(),                                   // a store adorn can't type
+            { descriptor: Contracts.string.notEmpty(), optional: true },
+        ],
+    },
+    (store: Store, note?: string) =&gt; store.apply(note),
+);
+
+@Contract({ extraArgs: 'allow' })   // its methods are passed to .map on purpose
+class Formatter { /* … */ }
+</pre></figure>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/fields.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Fields &amp; constructors</span>
+          </a>
+          <a class="navcard next" href="/reference/projections.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Projections</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

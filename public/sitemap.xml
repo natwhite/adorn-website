@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://adorn-ts.dev/</loc></url>
+  <url><loc>https://adorn-ts.dev/get-started.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/constraints.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/composition.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/conditions.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/fields.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/descriptors.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/projections.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/observability.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/privacy.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/introspection.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/testing.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/configuration.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/cli.html</loc></url>
   <url><loc>https://adorn-ts.dev/playground.html</loc></url>
   <url><loc>https://adorn-ts.dev/architecture.html</loc></url>
-  <url><loc>https://adorn-ts.dev/reference.html</loc></url>
   <url><loc>https://adorn-ts.dev/lint/</loc></url>
   <url><loc>https://adorn-ts.dev/lint/typed-parameters</loc></url>
   <url><loc>https://adorn-ts.dev/lint/relation-in-signature</loc></url>

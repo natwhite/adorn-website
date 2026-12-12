@@ -33,7 +33,7 @@
         <a href="index.html" aria-current="page">Overview</a>
         <a href="playground.html">Playground</a>
         <a href="architecture.html">Architecture</a>
-        <a href="reference.html">Reference</a>
+        <a href="/reference/">Reference</a>
         <a href="lint/">Lint</a>
       </nav>
       <div class="header-actions">
@@ -68,7 +68,7 @@
               schema is one of those derived artifacts, not the point.
             </p>
             <div class="hero-actions">
-              <a class="button primary" href="reference.html#getting-started">Get started</a>
+              <a class="button primary" href="/get-started.html">Get started</a>
               <a class="button ghost" href="#testing">See the tests it derives</a>
               <a class="button ghost" href="playground.html">Try it in the browser</a>
             </div>
@@ -272,7 +272,7 @@ export const monthlyBill = contract(
         ensures: [R.Implies(R.LessThanEqual(Arg(0), 500), R.Equal(Result(), 0))],
     },
     function monthlyBill(calls: number) {
-        return calls &lt; 500 ? 0 : 5 + (calls - 500) * 0.01; // ◆ off by one: 500 should be free
+        return calls &lt; 500 ? 0 : 5 + (calls - 500) * 0.01; // off by one: 500 should be free // ◆
     },
 );
 </pre>
@@ -287,7 +287,7 @@ import { monthlyBill } from './billing';
 setValueDisclosure('all'); // local run: show the counterexample, redacted by default
 const report = fuzzFunction(monthlyBill, { seed: 42 });
 console.log(formatFuzzReport(report));
-if (!report.passed) throw new Error('monthlyBill broke its contract'); // ◆ fail the run
+if (!report.passed) throw new Error('monthlyBill broke its contract'); // fail the run // ◆
 </pre>
           </figure>
         </div>
@@ -414,7 +414,7 @@ import { monthlyBill } from './billing';
 const shipped = JSON.parse(readFileSync('contracts/monthlyBill.json', 'utf8'));
 const diff = contractDiff(shipped, monthlyBill);
 console.log(JSON.stringify(diff, null, 2));
-if (diff.verdict === 'breaking') throw new Error('monthlyBill: breaking contract change'); // ◆ fail CI
+if (diff.verdict === 'breaking') throw new Error('monthlyBill: breaking contract change'); // fail CI // ◆
 </pre>
             </figure>
             <div class="callout reveal" style="margin:0">
@@ -495,7 +495,7 @@ import adorn from 'adorn/eslint';
 export default tseslint.config(
     ...tseslint.configs.recommended,
     { languageOptions: { parserOptions: { projectService: true } } },
-    adorn.configs.recommended, // ◆ or strict, or ...adorn.boundary(['src/tools/**'])
+    adorn.configs.recommended, // or strict, or ...adorn.boundary(['src/tools/**']) // ◆
 );
 </pre>
           </figure>
@@ -568,7 +568,7 @@ export default tseslint.config(
         </div>
         <div class="hero-actions reveal">
           <a class="button primary" href="playground.html">Open the playground</a>
-          <a class="button ghost" href="reference.html#getting-started">Get started</a>
+          <a class="button ghost" href="/get-started.html">Get started</a>
         </div>
       </div>
     </section>
@@ -719,7 +719,7 @@ console.log(formatSequenceReport(report));
             </div>
             <div class="callout reveal">
               <strong>Construction is part of the contract</strong>
-              <p>A constructor takes the same parameter decorators as a method, and <code>@Requires</code> / <code>@Ensures</code> on the class. At the end of construction, every required field contract must hold: a contracted class whose constructor leaves a required field unset fails with an <code>Invariant Error</code> naming the field. A field a plain subclass sets after <code>super()</code> is accepted, and its value is still checked on assignment. The fuzzers build their receivers from that contract, and report a constructor that crashes or breaks an invariant. <a href="reference.html#constructors">Constructor contracts</a>.</p>
+              <p>A constructor takes the same parameter decorators as a method, and <code>@Requires</code> / <code>@Ensures</code> on the class. At the end of construction, every required field contract must hold: a contracted class whose constructor leaves a required field unset fails with an <code>Invariant Error</code> naming the field. A field a plain subclass sets after <code>super()</code> is accepted, and its value is still checked on assignment. The fuzzers build their receivers from that contract, and report a constructor that crashes or breaks an invariant. <a href="/reference/fields.html#constructors">Constructor contracts</a>.</p>
             </div>
           </div>
         </div>
@@ -799,8 +799,8 @@ console.log(formatSequenceReport(report));
           <h2>Pick your way in.</h2>
         </div>
         <div class="grid grid-3">
-          <a class="card card-link reveal" href="reference.html#getting-started"><span class="num">START</span><h3>Getting started</h3><p>Install, enable decorators, and write a first contracted method.</p><span class="go">Open guide →</span></a>
-          <a class="card card-link reveal" href="reference.html"><span class="num">LOOK UP</span><h3>Reference</h3><p>Every decorator, descriptor and projection, plus a searchable index of the public surface.</p><span class="go">Open reference →</span></a>
+          <a class="card card-link reveal" href="/get-started.html"><span class="num">START</span><h3>Getting started</h3><p>Install, enable decorators, and write a first contracted method.</p><span class="go">Open guide →</span></a>
+          <a class="card card-link reveal" href="/reference/"><span class="num">LOOK UP</span><h3>Reference</h3><p>Every decorator, descriptor and projection, plus a searchable index of the public surface.</p><span class="go">Open reference →</span></a>
           <a class="card card-link reveal" href="architecture.html"><span class="num">UNDERSTAND</span><h3>Architecture</h3><p>The registry, the installer, trust levels, and the rules projections follow.</p><span class="go">Read architecture →</span></a>
           <a class="card card-link reveal" href="https://github.com/natwhite/adorn/tree/master/examples"><span class="num">RUN</span><h3>Examples</h3><p>Runnable scripts, one per capability, each a single <code>npx ts-node</code> away.</p><span class="go">Browse examples →</span></a>
           <a class="card card-link reveal" href="https://github.com/natwhite/adorn/blob/master/docs/DECISIONS.md"><span class="num">WHY</span><h3>Decision log</h3><p>Every numbered design decision, including the ones that removed features.</p><span class="go">Read decisions →</span></a>
@@ -814,7 +814,7 @@ console.log(formatSequenceReport(report));
         <h2>Write the contract once.</h2>
         <p class="lede">The validator, the docs, the tests and the tool schema all follow from it.</p>
         <div class="hero-actions">
-          <a class="button primary" href="reference.html#getting-started">Get started</a>
+          <a class="button primary" href="/get-started.html">Get started</a>
           <a class="button ghost" href="https://github.com/natwhite/adorn">Star on GitHub</a>
         </div>
       </div>
@@ -827,7 +827,7 @@ console.log(formatSequenceReport(report));
       <nav class="footer-links" aria-label="Footer">
         <a href="index.html">Overview</a>
         <a href="architecture.html">Architecture</a>
-        <a href="reference.html">Reference</a>
+        <a href="/reference/">Reference</a>
         <a href="lint/">Lint rules</a>
         <a href="https://github.com/natwhite/adorn/issues">Issues</a>
         <a href="https://github.com/natwhite/adorn">GitHub</a>

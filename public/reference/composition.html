@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Composition &amp; markers | adorn reference</title>
+  <meta name="description" content="Build larger shapes out of constraints as data — ArrayOf, Dictionary, Shape, Fields and Nullable — and the markers that annotate a position without typing it: Optional, Default, Name, Describe, Tool and Defined.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/composition">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · composition</p>
+        <h1>Composition &amp; markers</h1>
+        <p class="lede">Constraints are data, so they nest. Build lists, maps and objects out of inner descriptors —
+          each failure localized to the element or key that refused — and reach for the markers that annotate a
+          position without typing it: optionality, defaults, names and descriptions.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html" aria-current="page">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#compose">Nesting, as data</a></li>
+          <li><a href="#arrayof">ArrayOf</a></li>
+          <li><a href="#dictionary">Dictionary</a></li>
+          <li><a href="#shape">Shape</a></li>
+          <li><a href="#fields">Fields &amp; exactness</a></li>
+          <li><a href="#nullable">Nullable</a></li>
+          <li><a href="#markers">Markers</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / composition &amp; markers</p>
+
+        <section id="compose">
+          <h2>Nesting, as data</h2>
+          <p>Because every <a href="/reference/constraints.html">constraint</a> is also a descriptor, a composite is
+            just a descriptor built from inner ones. A failure deep in a structure reports the exact
+            <code>path</code> that refused — the element's index, the key — so a rejection localizes itself.</p>
+          <figure class="code"><div class="code-head"><span>nested shapes, as data</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const member = ObjectContracts.Fields({
+    name: StringContracts.NotEmpty(),
+    roles: ArrayContracts.ArrayOf(EnumContracts.OneOf(['admin', 'editor', 'viewer']), { minItems: 1 }),
+    note: NullableContracts.Nullable(StringContracts.NotEmpty()),
+});
+
+Verify.check(member, 'member', { name: 'Ada', roles: ['admin', 'wizard'], note: null });
+// { ok: false, path: ['roles', 1], expected: 'one of "admin", "editor", "viewer"', … }   // ◆
+</pre></figure>
+          <p>The decorator and descriptor spellings line up: <code>@ArrayOf</code> on a parameter is
+            <code>ArrayContracts.ArrayOf</code> as data (also <code>Contracts.array</code>); <code>@Shape</code> and
+            <code>@Dictionary</code> are <code>ObjectContracts.Shape</code> / <code>.Dictionary</code>;
+            <code>@Nullable</code> is <code>NullableContracts.Nullable</code> (<code>Contracts.nullable</code>).</p>
+        </section>
+
+        <section id="arrayof">
+          <h2>ArrayOf</h2>
+          <div class="member" id="m-arrayof">
+            <h3><code>@ArrayOf(item, {minItems?, maxItems?})</code></h3>
+            <code class="sig">@ArrayOf(item, {minItems?, maxItems?})   ArrayContracts.ArrayOf(item, opts?)</code>
+            <p class="tagline">A list whose every element satisfies an inner descriptor.</p>
+            <p>Nests to any depth, and a failure is localized to the element — the <code>path</code> names its index.
+              <code>minItems</code> / <code>maxItems</code> bound the length and project to the same JSON Schema
+              keywords.</p>
+          </div>
+        </section>
+
+        <section id="dictionary">
+          <h2>Dictionary</h2>
+          <div class="member" id="m-dictionary">
+            <h3><code>@Dictionary(value)</code></h3>
+            <code class="sig">@Dictionary(value)   ObjectContracts.Dictionary(value)</code>
+            <p class="tagline">An open <code>Record&lt;string, V&gt;</code> whose every value matches one descriptor.</p>
+            <p>Projects to <code>{ additionalProperties: &lt;value&gt; }</code>. Unlike an exact
+              <a href="#fields"><code>Fields</code></a>, the key set is open. It is not expressible in OpenAI strict
+              mode (which forbids open maps).</p>
+          </div>
+        </section>
+
+        <section id="shape">
+          <h2>Shape</h2>
+          <div class="member" id="m-shape">
+            <h3><code>@Shape(FieldClass, {extra?})</code></h3>
+            <code class="sig">@Shape(FieldClass, {extra?: 'allow'})   ObjectContracts.Shape(Cls, {extra?})</code>
+            <p class="tagline">A DTO validated against another class's declared fields.</p>
+            <p>Builds a <code>Fields</code> descriptor from the fields that carry a field decorator (base classes
+              included), so it is <strong>exact by default</strong> and stored like the equivalent
+              <code>Fields</code>. <a href="#markers"><code>@Optional()</code></a> on a field lets its key be absent;
+              <code>{extra: 'allow'}</code> opens it to undeclared keys. See
+              <a href="/reference/fields.html">Fields &amp; constructors</a> for the field decorators it reads.</p>
+          </div>
+        </section>
+
+        <section id="fields">
+          <h2>Fields &amp; exactness</h2>
+          <div class="member" id="m-fields">
+            <h3><code>ObjectContracts.Fields({...}, {extra?})</code></h3>
+            <code class="sig">ObjectContracts.Fields({ key: descriptor, … }, {extra?: 'allow'})</code>
+            <p class="tagline">The optional-aware object literal used to validate tool-call arguments — exact by default.</p>
+            <p>A <code>Fields</code> (and a <code>@Shape</code>) is <strong>exact</strong>. Once every declared field
+              holds, the first own key that isn't declared is refused at its path, and the schema emits
+              <code>additionalProperties: false</code> — a statement about enforcement, not producer-steering. A
+              declared optional key is never extra.</p>
+            <figure class="code"><div class="code-head"><span>an exact list item, the default</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const items = ArrayContracts.ArrayOf(
+    ObjectContracts.Fields({ id: NumberContracts.Integer() }),
+);
+
+Verify.check(items, 'items', [{ id: 1 }, { id: 2, debug: true }]);
+// { ok: false, path: [1, 'debug'], expected: "no field 'debug' (exact object with fields id)", … }   // ◆
+</pre></figure>
+            <p>Pass <code>{extra: 'allow'}</code> (the <code>FieldsOptions</code> type; <code>Contracts.object</code>
+              and <code>Shape</code> take it too) to let one object accept undeclared keys; its schema then emits no
+              <code>additionalProperties</code>. Openness belongs to the one object that opts out, not to the objects
+              nested in it. In violation facts and telemetry, an undeclared key is <code>[REDACTED]</code> by default,
+              because the caller chose it.</p>
+          </div>
+        </section>
+
+        <section id="nullable">
+          <h2>Nullable</h2>
+          <div class="member" id="m-nullable">
+            <h3><code>@Nullable(item)</code></h3>
+            <code class="sig">@Nullable(item)   NullableContracts.Nullable(item)   Contracts.nullable(item)</code>
+            <p class="tagline">Widens any constraint to also accept <code>null</code>.</p>
+            <p>This is different from <a href="#markers"><code>@Optional</code></a>: <code>null</code> is a value that
+              passes, where optional means the value may be <em>absent</em>. A nullable position stays
+              <strong>required</strong> in a tool schema — the caller sends a value or an explicit <code>null</code>.</p>
+          </div>
+        </section>
+
+        <section id="markers">
+          <h2>Markers</h2>
+          <p>A marker annotates a position without typing it, so it sits beside a constraint
+            (<code>@Optional() @GreaterThan(0)</code>).</p>
+          <div class="member" id="m-optional">
+            <h3><code>@Optional()</code></h3>
+            <code class="sig">@Optional()</code>
+            <p class="tagline">An absent (<code>undefined</code>) argument satisfies the position.</p>
+            <p>Dropped from the tool schema's <code>required</code> list. Inheritance is <strong>required-wins</strong>:
+              if any level requires the position, it stays required. On a field, it lets a <code>@Shape</code> key be
+              absent. <code>@Optional() @Defined()</code> means "any value, or absent".</p>
+          </div>
+          <div class="member" id="m-default">
+            <h3><code>@Default(value)</code></h3>
+            <code class="sig">@Default(value)</code>
+            <p class="tagline">Publishes a JSON <code>default</code> into the schema and implies <code>@Optional</code>.</p>
+            <p>It does <strong>not</strong> inject the value at runtime — the host applies it. A TypeScript default and
+              <code>@Default</code> can disagree (<code>@Default(10) x = 20</code> publishes 10 and runs with 20); adorn
+              doesn't reconcile the descriptor with TypeScript.</p>
+          </div>
+          <div class="member" id="m-name">
+            <h3><code>@Name('…')</code></h3>
+            <code class="sig">@Name('location')</code>
+            <p class="tagline">Declares a parameter's name — the key projections and callers use.</p>
+            <p>The key of its tool-schema property, its contract-snapshot entry and its OpenTelemetry attribute, and its
+              label in messages, facts and docs. It survives minification, where a name read from source does not. See
+              <a href="/reference/fields.html#names">Parameter names</a> for the full rules.</p>
+          </div>
+          <div class="member" id="m-describe">
+            <h3><code>@Describe('…')</code> · <code>@Tool('…')</code></h3>
+            <code class="sig">@Describe('…')   @Tool('…')</code>
+            <p class="tagline">Human-readable descriptions the model reads.</p>
+            <p><code>@Describe</code> sets a property's <code>description</code>; <code>@Tool</code> sets the tool's
+              top-level <code>description</code>. Both are pure annotation.</p>
+          </div>
+          <div class="member" id="m-defined">
+            <h3><code>@Defined()</code></h3>
+            <code class="sig">@Defined()   ValueContracts.Defined()</code>
+            <p class="tagline">The loosest type: any value except <code>undefined</code>.</p>
+            <p>Not a marker but the type for a position adorn can't type further — a store, a class instance, a
+              callback. The fuzzer fills such a position from <code>gapFill</code>. Prefer a real type where one exists.
+              See <a href="/reference/constraints.html#loose">Loose types</a>.</p>
+          </div>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/constraints.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Constraints</span>
+          </a>
+          <a class="navcard next" href="/reference/conditions.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Pre/postconditions</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

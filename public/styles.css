@@ -503,3 +503,66 @@ td code { white-space: normal; }
   .button, .card-link { transition: none; }
 }
 .no-js .reveal { opacity: 1; transform: none; }
+
+/* ---------- three-column doc shell: left page-tree + width-filling content ----------
+   For the deep doc pages (reference / architecture / lint / status). The in-page "On this page"
+   list is relocated by app.js to sit under the active nav item, so there is no separate right
+   rail crushing the centre. Scoped to .has-tree: the existing two-column .doc-layout + .toc pages
+   are untouched until each is migrated. */
+
+.doc-layout.has-tree { grid-template-columns: 15rem minmax(0, 1fr); }
+
+.docnav { position: sticky; top: 5.5rem; max-height: calc(100vh - 7rem); overflow-y: auto; font-size: 0.92rem; }
+.docnav .nav-group { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-faint); margin: 1.2rem 0 0.4rem; padding-left: 0.8rem; }
+.docnav .nav-group:first-child { margin-top: 0; }
+.docnav a { display: block; color: var(--ink-soft); text-decoration: none; padding: 0.32rem 0.8rem; border-left: 2px solid transparent; border-radius: 0 7px 7px 0; }
+.docnav a:hover { color: var(--ink); background: var(--surface-2); }
+.docnav a[aria-current="page"] { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); background: var(--accent-soft); }
+
+/* on-this-page list, relocated under the active nav item by app.js */
+.nav-toc { margin: 0.2rem 0 0.5rem; }
+.nav-toc-label { font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin: 0.35rem 0 0.3rem 0.85rem; }
+.nav-toc ol { list-style: none; margin: 0; padding: 0 0 0 0.85rem; border-left: 1px solid var(--line); }
+.nav-toc a { display: block; font-size: 0.84rem; line-height: 1.3; color: var(--ink-faint); text-decoration: none; padding: 0.2rem 0 0.2rem 0.7rem; margin-left: -1px; border-left: 2px solid transparent; }
+.nav-toc a:hover { color: var(--ink); }
+.nav-toc a.active { color: var(--accent-ink); border-left-color: var(--accent); font-weight: 600; }
+
+/* content fills the wide shell; running prose stays at a readable measure, structured blocks use the full width */
+.doc-layout.has-tree .doc { max-width: none; }
+.doc-layout.has-tree .doc > section > p,
+.doc-layout.has-tree .doc > section > ul:not([class]),
+.doc-layout.has-tree .doc > section > ol:not([class]),
+.doc-layout.has-tree .doc > section > h2,
+.doc-layout.has-tree .doc > section > h3,
+.doc-layout.has-tree .doc > p { max-width: 52rem; }
+
+@media (max-width: 1080px) {
+  .doc-layout.has-tree { grid-template-columns: 14rem minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .doc-layout.has-tree { grid-template-columns: minmax(0, 1fr); }
+  .docnav { position: static; max-height: none; min-width: 0; border-bottom: 1px solid var(--line); padding-bottom: 1rem; margin-bottom: 0.5rem; }
+}
+
+/* breadcrumb above the article */
+.crumb { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.03em; color: var(--ink-faint); margin: 0 0 0.9rem; }
+.crumb a { color: var(--ink-faint); text-decoration: none; }
+.crumb a:hover { color: var(--accent-ink); text-decoration: underline; }
+
+/* previous / next cards at the foot of a doc page */
+.navcards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 2.5rem; }
+.navcard { display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0.85rem 1.1rem; box-shadow: var(--shadow-sm); transition: border-color 0.15s ease, transform 0.15s ease; }
+.navcard:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+.navcard .nc-dir { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }
+.navcard .nc-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-top: 0.1rem; }
+.navcard.next { text-align: right; }
+@media (max-width: 620px) { .navcards { grid-template-columns: 1fr; } .navcard.next { text-align: left; } }
+
+/* per-member reference entry: one decorator / function documented in depth */
+.member { padding-top: 0.4rem; }
+.member > h3 { font-family: var(--font-mono); font-size: 1.05rem; letter-spacing: 0; scroll-margin-top: 5.5rem; margin-top: 2rem; }
+.member .sig { display: block; font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.55rem 0.8rem; overflow-x: auto; margin: 0 0 0.8rem; white-space: pre; }
+.member .tagline { color: var(--ink-soft); margin-top: 0; }
+.member .opts { list-style: none; margin: 0.6rem 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.member .opts > li { padding-left: 0.9rem; border-left: 2px solid var(--line-strong); }
+.member .opts code:first-child { color: var(--accent-ink); }

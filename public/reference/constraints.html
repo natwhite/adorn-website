@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parameter constraints | adorn reference</title>
+  <meta name="description" content="Every adorn parameter constraint, documented in depth: numeric bounds, string length, pattern and format, membership, times, loose types — how each decorator is used, what it accepts, the schema it emits, its edge cases, and how to stack and combine them.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/constraints">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/constraints.html" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · constraints</p>
+        <h1>Parameter constraints</h1>
+        <p class="lede">The constraint vocabulary: numeric bounds, string length, pattern and format, membership,
+          times and loose types. Each one is both a parameter decorator and a descriptor you can hold as data, and
+          each predicate is total — a wrong-type value is a contract violation, never a bare <code>TypeError</code>.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html" aria-current="page">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#overview">Two spellings, one rule</a></li>
+          <li><a href="#numeric">Numeric bounds</a></li>
+          <li><a href="#length">String length</a></li>
+          <li><a href="#format">Pattern &amp; format</a></li>
+          <li><a href="#membership">Membership</a></li>
+          <li><a href="#times">Times</a></li>
+          <li><a href="#loose">Loose types</a></li>
+          <li><a href="#combos">Stacking &amp; combinations</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / constraints</p>
+
+        <section id="overview">
+          <h2>Two spellings, one rule</h2>
+          <p>Every constraint has two forms over one implementation. As a <strong>decorator</strong> it annotates a
+            parameter; as a <strong>descriptor</strong> it is plain data you can store, pass around, project and
+            validate by hand. <code>@Between(1, 10)</code> on a parameter and <code>NumberContracts.Between(1, 10)</code>
+            as a value record the identical rule — a second spelling, not a second implementation.</p>
+          <figure class="code"><div class="code-head"><span>the same rule, two ways</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+@Contract()
+class Thermostat {
+    @Tool('Set the target temperature.')
+    setTarget(@Between(5, 30) celsius: number): void { /* only valid input reaches here */ }   // ◆
+}
+
+// the identical constraint as data — hold it, Verify.check it, project it to a schema:
+const target = NumberContracts.Between(5, 30);       // or Contracts.number.between(5, 30)   // ◆
+Verify.check(target, 'celsius', 42);
+// { ok: false, path: [], expected: '5 ≤ number ≤ 30', … }
+</pre></figure>
+          <p>The descriptor namespaces (<code>NumberContracts</code>, <code>StringContracts</code>, …) are also
+            exposed through one fluent facade, <code>Contracts</code>, grouped by the type they constrain:
+            <code>Contracts.number.between(1, 10)</code>, <code>Contracts.string.uuid()</code>,
+            <code>Contracts.enum(['celsius', 'fahrenheit'])</code>. Use whichever reads best; they build the same
+            records. Every predicate is <strong>total</strong>: <code>null</code>, <code>NaN</code> or a wrong-type
+            argument is reported as a violation at its path, never thrown as a <code>TypeError</code> from inside a
+            predicate.</p>
+          <div class="callout">
+            <strong>Decorator, descriptor, facade</strong>
+            <p>Reach for the <em>decorator</em> on a method parameter or field; the <em>descriptor</em> namespace when
+              you need the rule as data (a per-session schema, a <code>Verify.check</code>, a <code>contract()</code>
+              slot); the <em>facade</em> when the grouped-by-type spelling reads more clearly. They are
+              interchangeable — see <a href="/reference/descriptors.html">Descriptors &amp; values</a>.</p>
+          </div>
+        </section>
+
+        <section id="numeric">
+          <h2>Numeric bounds</h2>
+
+          <div class="member" id="bounds">
+            <h3><code>@GreaterThan</code> · <code>@GreaterThanEqual</code> · <code>@LessThan</code> · <code>@LessThanEqual</code></h3>
+            <code class="sig">@GreaterThan(n)   @GreaterThanEqual(n)   @LessThan(n)   @LessThanEqual(n)</code>
+            <p class="tagline">One-sided numeric bounds, inclusive or exclusive.</p>
+            <p>Each takes a single number and accepts values on one side of it. The exclusive forms emit JSON Schema's
+              <code>exclusiveMinimum</code> / <code>exclusiveMaximum</code>; the inclusive forms emit
+              <code>minimum</code> / <code>maximum</code>. Stack a lower and an upper bound to pen a value in from
+              both sides.</p>
+            <figure class="code"><div class="code-head"><span>a lower and an upper bound, stacked</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+forecast(@GreaterThanEqual(1) @LessThanEqual(7) days: number): string { … }
+// days ≥ 1 and days ≤ 7  →  { type: 'number', minimum: 1, maximum: 7 }
+</pre></figure>
+            <div class="callout warn">
+              <strong>Edge cases</strong>
+              <p>The predicate is total: a non-number (<code>null</code>, a string, <code>NaN</code>) fails the bound
+                rather than throwing. There is no <code>@Positive()</code> / <code>@Negative()</code> — a name can't
+                carry a boundary, so write <code>@GreaterThan(0)</code>. For an inclusive range prefer
+                <a href="#between"><code>@Between</code></a>, which emits both keywords from one decorator.</p>
+            </div>
+          </div>
+
+          <div class="member" id="between">
+            <h3><code>@Between(min, max)</code></h3>
+            <code class="sig">@Between(min, max)</code>
+            <p class="tagline">An inclusive range, <code>min ≤ number ≤ max</code>.</p>
+            <p>Shorthand for a stacked <code>@GreaterThanEqual(min)</code> and <code>@LessThanEqual(max)</code>:
+              it emits <code>minimum</code> and <code>maximum</code> together. Both ends are inclusive.</p>
+          </div>
+
+          <div class="member" id="integer">
+            <h3><code>@Integer()</code> · <code>@MultipleOf(n)</code></h3>
+            <code class="sig">@Integer()   @MultipleOf(n)</code>
+            <p class="tagline">A whole number; a number divisible by <code>n</code>.</p>
+            <p><code>@Integer()</code> emits <code>type: "integer"</code>; <code>@MultipleOf(n)</code> emits
+              <code>multipleOf: n</code>. They stack with the bounds above — <code>@Integer()</code>
+              <code>@Between(1, 5)</code> is an integer from 1 to 5.</p>
+          </div>
+        </section>
+
+        <section id="length">
+          <h2>String length</h2>
+
+          <div class="member" id="minmaxlength">
+            <h3><code>@MinLength</code> · <code>@MaxLength</code> · <code>@StringMinLength</code> · <code>@NotEmpty</code></h3>
+            <code class="sig">@MinLength(n)   @MaxLength(n)   @StringMinLength(n)   @NotEmpty()</code>
+            <p class="tagline">Length bounds on a string.</p>
+            <p>Lengths count <strong>Unicode code points</strong>, so they agree with the <code>minLength</code> /
+              <code>maxLength</code> they emit. <code>@NotEmpty()</code> is <code>@MinLength(1)</code> with a clearer
+              name, and <code>@StringMinLength(n)</code> is the string-only spelling (it also asserts the value is a
+              string).</p>
+            <div class="callout warn">
+              <strong>Edge cases</strong>
+              <p><code>@NotEmpty()</code> accepts a whitespace-only string such as <code>"   "</code> — its length is
+                non-zero. Combine it with <a href="#matches"><code>@Matches</code></a> or a
+                <a href="#format"><code>@Format</code></a> when you need more than "not empty".</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="format">
+          <h2>Pattern &amp; format</h2>
+
+          <div class="member" id="matches">
+            <h3><code>@Matches(pattern, flags?)</code></h3>
+            <code class="sig">@Matches(pattern: string | RegExp, flags?: string)</code>
+            <p class="tagline">A string matching a regular expression.</p>
+            <p>Emits the pattern into JSON Schema as <code>pattern</code>. Pass a <code>RegExp</code> or a source
+              string with optional flags. The pattern is a partial match unless you anchor it with <code>^</code> and
+              <code>$</code>, exactly as in JavaScript.</p>
+          </div>
+
+          <div class="member" id="named-formats">
+            <h3><code>@Email</code> · <code>@Url</code> · <code>@Uuid</code> · <code>@DateTime</code> · <code>@Ipv4</code></h3>
+            <code class="sig">@Email()   @Url()   @Uuid()   @DateTime()   @Ipv4()</code>
+            <p class="tagline">Validating string formats, each emitting a JSON Schema <code>format</code>.</p>
+            <ul class="opts">
+              <li><code>@Email()</code> — a simple-shape ASCII email address (dot-atom local part, two or more
+                domain labels, at most 254 characters) → <code>format: "email"</code>.</li>
+              <li><code>@Url()</code> — a URL → <code>format: "uri"</code>.</li>
+              <li><code>@Uuid()</code> — a UUID → <code>format: "uuid"</code>; the predicate is at least as strict as
+                the format keyword.</li>
+              <li><code>@DateTime()</code> — a strict RFC 3339 date-time with real calendar validation (not
+                <code>Date.parse</code>) → <code>format: "date-time"</code>.</li>
+              <li><code>@Ipv4()</code> — a dotted-quad IPv4 address → <code>format: "ipv4"</code>.</li>
+            </ul>
+            <p>Unlike a bare <code>format</code> annotation in hand-written schema, each predicate actually enforces
+              the shape at runtime — the schema never over-claims what enforcement checks.</p>
+          </div>
+
+          <div class="member" id="format-fn">
+            <h3><code>@Format(name)</code></h3>
+            <code class="sig">@Format('uuid' | 'date-time' | 'ipv4' | 'email' | 'hex' | 'iso-date' | 'e164-phone' | 'url-http' | …)</code>
+            <p class="tagline">A keyed alias for the validating string formats, by name.</p>
+            <p>In addition to the ones above, <code>@Format</code> takes the named formats <code>hex</code>,
+              <code>lowercase-hex</code>, <code>digits</code>, <code>ascii-letters</code>, <code>iso-date</code>,
+              <code>iso-datetime</code>, <code>email</code>, <code>e164-phone</code> and <code>url-http</code>.
+              <code>@Format('iso-datetime')</code> is <code>@DateTime()</code> and <code>@Format('email')</code> is
+              <code>@Email()</code> — each format has exactly one definition, reached by either spelling.</p>
+            <div class="callout">
+              <strong>Literal text is descriptor-only</strong>
+              <p><code>StringContracts.StartsWith(prefix)</code>, <code>EndsWith(suffix)</code> and
+                <code>Contains(part)</code> have no decorator form. They compare UTF-16 code units — case-sensitive,
+                no normalisation or trimming — and project to an escaped, anchored <code>pattern</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="membership">
+          <h2>Membership</h2>
+
+          <div class="member" id="oneof">
+            <h3><code>@OneOf([...values])</code></h3>
+            <code class="sig">@OneOf([v1, v2, …])</code>
+            <p class="tagline">Strict <code>===</code> membership in a fixed set → <code>enum</code>.</p>
+            <p>The set is static and compared by identity, so <code>@OneOf(['celsius', 'fahrenheit'])</code> accepts
+              exactly those two strings. For a set known only at runtime (a per-session enum no decorator could
+              express) use the descriptor form <code>EnumContracts.OneOf([...])</code> with
+              <a href="/reference/projections.html"><code>toolSchemaFrom</code></a>.</p>
+          </div>
+
+          <div class="member" id="const">
+            <h3><code>@Const(value)</code></h3>
+            <code class="sig">@Const(value)</code>
+            <p class="tagline">Exactly one literal → <code>const</code>.</p>
+            <p>The degenerate single-member enum: the argument must equal <code>value</code>. Useful to pin a
+              discriminant on a tool the model must call a particular way.</p>
+          </div>
+        </section>
+
+        <section id="times">
+          <h2>Times</h2>
+          <p>Times are descriptor-only — there are no <code>@Date</code> / <code>@Timestamp</code> decorators, because
+            a time rule needs bounds in the same text form the value uses.</p>
+          <div class="member" id="timecontracts">
+            <h3><code>TimeContracts.Date</code> · <code>Timestamp</code> · <code>Duration</code></h3>
+            <code class="sig">TimeContracts.Date({min?, max?})   .Timestamp({min?, max?})   .Duration({min?, max?})</code>
+            <p class="tagline">RFC 3339 dates and timestamps and ISO 8601 durations, compared as instants and lengths.</p>
+            <p>Each accepts the value in its text form, with optional inclusive <code>{min, max}</code> bounds written
+              the same way, and compares them as <em>instants</em> and lengths rather than as strings. A value that is
+              not a valid time is refused, never coerced, and a leap second or a sub-millisecond fraction is refused.</p>
+            <figure class="code"><div class="code-head"><span>an offset earlier than the bound is refused</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const notBefore = TimeContracts.Timestamp({ min: '2026-01-01T00:00:00Z' });
+Verify.check(notBefore, 'when', '2026-01-01T00:30:00+01:00');
+// { ok: false, … }  — 00:30 at +01:00 is 23:30 UTC the day before, half an hour before the bound   // ◆
+</pre></figure>
+            <p>The <code>TimeContracts</code> comparators (<code>LessThan('timestamp', a, b)</code> and friends)
+              compare two operands as times inside a pre- or postcondition, where a plain
+              <code>RelationContracts.LessThan</code> would compare the strings. See
+              <a href="/reference/conditions.html">Pre/postconditions</a>.</p>
+          </div>
+        </section>
+
+        <section id="loose">
+          <h2>Loose types</h2>
+          <div class="member" id="defined">
+            <h3><code>@Defined()</code> · <code>ValueContracts.Func()</code></h3>
+            <code class="sig">@Defined()   ValueContracts.Defined()   ValueContracts.Func()</code>
+            <p class="tagline">The loosest types, for a parameter adorn can't type further.</p>
+            <p><code>@Defined()</code> (and <code>ValueContracts.Defined()</code>, <code>Contracts.defined()</code>)
+              accepts any value except <code>undefined</code> — the declared type of a store, a class instance or a
+              callback. <code>ValueContracts.Func()</code> (<code>Contracts.func()</code>) accepts a function. Both
+              are descriptors like any other: stored, generated by the fuzzer and read by <code>contractDiff</code>.
+              <code>@Optional() @Defined()</code> means "any value, or absent".</p>
+            <div class="callout warn">
+              <strong>Prefer a real type</strong>
+              <p>A position is only as checkable as its constraint. Reach for <code>@Defined()</code> when no stronger
+                rule exists, not as a default — the fuzzer can only fill such a slot from an explicit
+                <code>gapFill</code>, and a projected schema says little about it.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="combos">
+          <h2>Stacking &amp; combinations</h2>
+          <p>Stacked decorators <strong>conjoin</strong> and evaluate top to bottom: every one must hold, and the
+            first that fails is the one blamed. That is how you build a precise type out of small rules —
+            <code>@Integer() @Between(1, 5)</code>, or <code>@NotEmpty() @Matches(/^[a-z-]+$/)</code>.</p>
+          <p>Widen a constraint to also accept <code>null</code> with <code>@Nullable(item)</code>; let a position be
+            absent entirely with <code>@Optional()</code> (they are different — <code>null</code> is a value,
+            absence is not). Nesting constraints inside objects and arrays belongs to
+            <a href="/reference/composition.html">Composition &amp; markers</a>; the same descriptors compose as data:</p>
+          <figure class="code"><div class="code-head"><span>constraints nested as data</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+const member = ObjectContracts.Fields({
+    name: StringContracts.NotEmpty(),
+    roles: ArrayContracts.ArrayOf(EnumContracts.OneOf(['admin', 'editor', 'viewer']), { minItems: 1 }),
+    note: NullableContracts.Nullable(StringContracts.NotEmpty()),
+});
+
+Verify.check(member, 'member', { name: 'Ada', roles: ['admin', 'wizard'], note: null });
+// { ok: false, path: ['roles', 1], expected: 'one of "admin", "editor", "viewer"', … }   // ◆
+</pre></figure>
+          <div class="callout">
+            <strong>See also</strong>
+            <p><a href="/reference/composition.html">Composition &amp; markers</a> for <code>ArrayOf</code>,
+              <code>Fields</code>, <code>Shape</code>, <code>Nullable</code> and the markers;
+              <a href="/reference/descriptors.html">Descriptors &amp; values</a> for the namespaces, the
+              <code>Contracts</code> facade and <code>Verify</code>; <a href="/reference/projections.html">Projections</a>
+              for the JSON Schema and tool-schema each constraint emits.</p>
+          </div>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/get-started.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Get started</span>
+          </a>
+          <a class="navcard next" href="/reference/composition.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Composition &amp; markers</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/constraints.html">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fields &amp; constructors | adorn reference</title>
+  <meta name="description" content="Field contracts validated on every assignment and at the end of construction, constructor contracts and the validating subclass, and parameter names — @Enforce, CreateFieldDecorator, installFieldContracts, @Name and parameterNameOf.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/fields">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.5</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · fields</p>
+        <h1>Fields &amp; constructors</h1>
+        <p class="lede">A field contract is checked on every assignment, and on a <code>@Contract()</code> class once
+          more at the end of construction. Constructor contracts take the same decorators as a method, and a declared
+          parameter name — not the one a minifier rewrites — keys every projection that reads arguments by name.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/fields.html" aria-current="page">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#fields">Field contracts</a></li>
+          <li><a href="#constructors">Constructor contracts</a></li>
+          <li><a href="#subclass">The validating subclass</a></li>
+          <li><a href="#names">Parameter names</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / fields &amp; constructors</p>
+
+        <section id="fields">
+          <h2>Field contracts</h2>
+          <figure class="code"><div class="code-head"><span>account.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+@Contract()
+class Account {
+    @Enforce.greaterThanEqual(0) balance = 0;   // validated on every assignment
+    @Enforce.notEmpty() owner = 'unknown';
+}
+</pre></figure>
+          <div class="member" id="m-enforce">
+            <h3><code>@Enforce</code></h3>
+            <code class="sig">@Enforce.greaterThan(0) | .notEmpty() | .oneOf([...]) | .uuid() | .arrayOf(d) | .shape(Cls) | .nullable(d) | …</code>
+            <p class="tagline">A field decorator for every constraint, validating on assignment.</p>
+            <p><code>Enforce</code> has a method for every constraint. Field contracts are <strong>inherited</strong>: a
+              subclass can strengthen them but never weaken them. A field contract is checked on every assignment, and on
+              a <code>@Contract()</code> class also once at the end of construction — a required field the constructor
+              never assigned is refused, and an <code>@Optional()</code> one may stay <code>undefined</code>.</p>
+            <p>Only the class actually constructed must establish its required fields: a field a plain (uncontracted)
+              subclass sets after <code>super()</code> is accepted, and its value is still checked on that assignment.
+              That check also covers <code>useDefineForClassFields</code>, the TypeScript default from
+              <code>target: ES2022</code>, under which a field declaration would otherwise shadow adorn's accessor.</p>
+          </div>
+          <div class="member" id="m-createfielddecorator">
+            <h3><code>CreateFieldDecorator(descriptor)</code> · <code>installFieldContracts(ctor)</code></h3>
+            <code class="sig">CreateFieldDecorator(descriptor)   installFieldContracts(ctor)</code>
+            <p class="tagline">Wrap any descriptor as a field decorator; install field contracts imperatively.</p>
+            <p><code>CreateFieldDecorator</code> builds a field decorator over any descriptor, including your own from
+              <a href="/reference/descriptors.html#custom"><code>defineConstraint</code></a>.
+              <code>installFieldContracts</code> is the imperative installer.</p>
+          </div>
+        </section>
+
+        <section id="constructors">
+          <h2>Constructor contracts</h2>
+          <p>A constructor takes the same parameter decorators and markers as a method. <code>@Requires</code> and
+            <code>@Ensures</code> go on the class, written below <code>@Contract()</code>; in a class-level
+            <code>@Ensures</code>, <code>Result()</code> is the new instance. A contracted constructor follows the method
+            rules: every parameter typed, no required parameter after an optional one, and a call past the signature
+            refused unless <code>extraArgs: 'allow'</code>.</p>
+          <figure class="code"><div class="code-head"><span>account.ts</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import {
+    Contract, Enforce, GreaterThanEqual, Name, NotEmpty, Optional, Requires,
+    RelationContracts as R,
+} from 'adorn';
+
+@Contract()
+@Requires(R.LessThanEqual(R.Arg(0), 1_000_000), 'opening at most a million')
+class Account {
+    @Enforce.greaterThanEqual(0) balance: number;
+    @Enforce.notEmpty() owner: string;
+
+    constructor(
+        @Name('opening') @GreaterThanEqual(0) opening: number,
+        @Name('owner') @NotEmpty() owner: string,
+        @Name('note') @Optional() @NotEmpty() note?: string,
+    ) {
+        this.balance = opening;
+        this.owner = owner;
+    }
+}
+
+new Account(10, 'Ada');   // ok
+new Account(-1, 'Ada');   // throws: Account.constructor(opening, owner, note) parameter 'opening' …   // ◆
+</pre></figure>
+          <p>The checks run in order: the parameters and the signature, <code>@Requires</code>, the constructor body,
+            the field invariant, then <code>@Ensures</code>. The input checks blame the caller; the invariant and
+            <code>@Ensures</code> blame the class. The invariant is its own band, <code>'invariant'</code>: a required
+            field contract the constructor left unestablished is an <code>Invariant Error</code> naming the field, with
+            <code>facts.field</code>.</p>
+        </section>
+
+        <section id="subclass">
+          <h2>The validating subclass</h2>
+          <p>When there is something to check at construction (a constructor contract, or an instance field contract on
+            the class or a base), <code>@Contract()</code> returns a validating subclass, and TypeScript binds the class
+            name to it. <code>instanceof</code>, <code>name</code>, <code>length</code>,
+            <code>a.constructor === Class</code> and <code>design:paramtypes</code> are kept, and
+            <code>getContractedClasses()</code> lists the subclass. With nothing to check, the class is returned
+            unchanged.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th><code>@Contract({ construction })</code></th><th>Means</th></tr></thead>
+              <tbody>
+                <tr><td>omitted</td><td>The constructor contract comes from the decorators, if any.</td></tr>
+                <tr><td><code>{ params, requires?, ensures? }</code></td><td>The same contract as data, with <code>contract()</code>'s slot rules. Both forms on one class are refused.</td></tr>
+                <tr><td><code>'none'</code></td><td>Keep the class as written, and give up the end-of-construction field check. Refused when the constructor is contracted.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Every projection reads the constructor as <code>'constructor'</code>:
+            <code>contractSnapshot(Account, 'constructor')</code> to diff it (a new required parameter is breaking, a
+            new optional one compatible), <code>toolSchemaForMethod(Account, 'constructor')</code> for a "create" tool
+            keyed by <code>@Name</code>, a <code>constructor</code> annotation in <code>schemaForClass</code>, and
+            <code>new Account(opening, owner, note)</code> in the generated docs (<code>ClassDoc.construction</code>).
+            The fuzzers build their receivers from it too. A static member named <code>constructor</code> on a
+            <code>@Contract()</code> class is refused.</p>
+        </section>
+
+        <section id="names">
+          <h2>Parameter names</h2>
+          <p>A name read from a function's source text is renamed by a minifier, to different letters in two builds of
+            the same code, so adorn keys nothing on it. <code>@Name('location')</code> on a parameter, or
+            <code>name</code> on a <code>contract()</code> slot, declares the name callers and projections use.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>A declared name keys</th><th>Without one</th></tr></thead>
+              <tbody>
+                <tr><td>The tool-schema property and <code>required</code></td><td><code>toolSchemaForMethod</code> and <code>toolSchemaForFunction</code> throw, naming each position and the fix.</td></tr>
+                <tr><td>The snapshot's <code>name</code>, read by the diff's name band</td><td>No name is recorded, and the name band says nothing.</td></tr>
+                <tr><td>The OpenTelemetry attribute <code>adorn.param.&lt;name&gt;</code></td><td><code>adorn.param.&lt;index&gt;</code>, such as <code>adorn.param.0</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Labels (violation messages, facts, docs and the privacy report) use the declared name, else the one read
+            from the source, else <code>arg{i}</code>. A name matches <code>/^[A-Za-z_][A-Za-z0-9_]*$/</code>, is at
+            most 64 characters, is not <code>__proto__</code>, and is unique within a signature; each rule is checked
+            when the name is declared or installed. <code>@Name</code> is record-only, so the position still needs a
+            type. <code>parameterNameOf(target, key, index)</code> (from <code>adorn/introspection</code>) returns
+            <code>{name, source}</code>, where <code>source</code> is <code>'declared'</code> or <code>'parsed'</code>.</p>
+          <figure class="code"><div class="code-head"><span>a named contract() function, projected as a tool</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, Contracts } from 'adorn';
+import { toolSchemaForFunction } from 'adorn/schema';
+
+const quote = contract(
+    {
+        params: [
+            { descriptor: Contracts.string.notEmpty(), name: 'city' },
+            { descriptor: Contracts.number.between(1, 7), name: 'days', optional: true },
+        ],
+    },
+    function quote(city: string, days?: number) { /* … */ },
+);
+
+toolSchemaForFunction(quote, { description: 'Quote a trip.' });
+// { title: 'quote', properties: { city: {…}, days: {…} }, required: ['city'], additionalProperties: false, … }
+quote('');   // throws: city expected a non-empty string …
+</pre></figure>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/conditions.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Pre/postconditions</span>
+          </a>
+          <a class="navcard next" href="/reference/descriptors.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Descriptors &amp; values</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
