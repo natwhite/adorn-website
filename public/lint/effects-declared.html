@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>adorn/effects-declared | adorn lint rule ADN0517</title>
+  <meta name="description" content="adorn/effects-declared (ADN0517): Every contracted step states its effects (effects: [] for none).">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/lint/effects-declared">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.6</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/" aria-current="page">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Lint rule · ADN0517</p>
+        <h1><code>adorn/effects-declared</code></h1>
+        <p class="lede">Every contracted step states its effects (effects: [] for none).</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#reports">What it reports</a></li>
+          <li><a href="#why">Why</a></li>
+          <li><a href="#examples">Examples</a></li>
+          <li><a href="#details">Details</a></li>
+          <li><a href="#options">Options</a></li>
+          <li><a href="#messages">Messages</a></li>
+          <li><a href="/lint/">All rules</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <section id="reports">
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>Id</th><td><code>ADN0517</code>, the prefix of every message</td></tr>
+                <tr><th><code>recommended</code></th><td><span class="pill brass">off</span></td></tr>
+                <tr><th><code>strict</code></th><td><span class="pill brass">off</span></td></tr>
+                <tr><th>Fixable</th><td>no</td></tr>
+                <tr><th>Needs type information</th><td>no: it also runs in an untyped config</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h2>What it reports</h2>
+          <p>A contracted step in the file that states no effects: a <code>contract()</code> or <code>contract.checked()</code> spec written in place with no <code>effects</code> member, and a contracted method (a method under adorn's <code>@Contract</code> or <code>@Validate</code>) with no <code>@Effects</code>. An absent <code>effects</code> states nothing — the frame rule is not checked for that step and its effect set is unknown (DEC-139) — so a step that truly has none writes <code>effects: []</code>.</p>
+        </section>
+
+        <section id="why">
+          <h2>Why</h2>
+          <p>An absent <code>effects</code> states nothing: the frame rule cannot be checked for the step, and a snapshot does not claim it is empty. Under the effects preset "has effects" is the exception that is declared, so every step is made to say its effects, and one with none says so with an explicit <code>effects: []</code> (DEC-140).</p>
+        </section>
+
+        <section id="examples">
+          <h2>Examples</h2>
+          <h3>Reported</h3>
+          <figure class="code"><div class="code-head"><span>reported by adorn/effects-declared</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, Contracts } from 'adorn';
+
+export const add = contract(
+    { params: [Contracts.defined(), Contracts.defined()] },   // no 'effects' member: states nothing
+    (a: number, b: number) =&gt; a + b,
+);
+</pre></figure>
+          <h3>Accepted</h3>
+          <figure class="code"><div class="code-head"><span>accepted</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, Contracts } from 'adorn';
+
+export const add = contract(
+    { params: [Contracts.defined(), Contracts.defined()], effects: [] },
+    (a: number, b: number) =&gt; a + b,
+);
+</pre></figure>
+        </section>
+
+        <section id="details">
+          <h2>Details</h2>
+          <ul><li>A contracted method declares its set with <code>@Effects([…])</code>, or <code>@Effects([])</code> for none; it enforces by itself, so no <code>@Contract()</code> is needed alongside it.</li><li>Not reported: a spec built elsewhere or holding a spread (the rule cannot read its members), and a constructor contract (<code>@Effects</code> applies to methods).</li></ul>
+          <p>To keep a finding on purpose, disable it with a reason, which <a href="/lint/justify-opt-out"><code>justify-opt-out</code></a> checks: <code>// eslint-disable-next-line adorn/effects-declared -- &lt;why&gt;</code>.</p>
+        </section>
+
+        <section id="options">
+          <h2>Options</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Effect</th></tr></thead>
+              <tbody>
+                <tr><td><code>scope</code></td><td><code>string</code></td><td><code>&quot;declaring&quot;</code></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="messages">
+          <h2>Messages</h2>
+          <p>The text ESLint prints, read from the rule itself. <code>{{…}}</code> is filled in for each finding.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Message id</th><th>Text</th></tr></thead>
+              <tbody>
+                <tr><td><code>spec</code></td><td>[ADN0517] This contract states nothing about effects, so the frame rule is not checked for it and its effect set is unknown. Add `effects: [...]` (`effects: []` for a step with none).</td></tr>
+                <tr><td><code>method</code></td><td>[ADN0517] '{{method}}' is contracted but states nothing about effects, so the frame rule is not checked for it and its effect set is unknown. Add `@Effects([...])` (`@Effects([])` for none).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><a href="/lint/">All rules</a> · <a href="https://github.com/natwhite/adorn/blob/master/docs/add-ons.md#adorneslint--build-time-contract-lint">the adorn/eslint guide</a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

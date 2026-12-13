@@ -27,7 +27,7 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="adorn home">
         <img class="logo-mark" src="assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.5</span>
+        adorn <span class="logo-version">0.6</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="index.html" aria-current="page">Overview</a>
@@ -73,7 +73,7 @@
               <a class="button ghost" href="playground.html">Try it in the browser</a>
             </div>
             <p class="status-note">
-              <strong>0.5, pre-1.0, MIT.</strong> Strict by default: objects are exact, every parameter is typed,
+              <strong>0.6, pre-1.0, MIT.</strong> Strict by default: objects are exact, every parameter is typed,
               and a call past the signature is refused, constructors included. A typed lint catches contract
               mistakes in the editor. The only runtime dependency is <code>tslib</code>. It's backed by a large
               test suite, and the public surface is pinned by a test so it can't drift unnoticed.
@@ -754,7 +754,9 @@ console.log(formatSequenceReport(report));
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Contract diff</strong><span><code>contractDiff</code> and <code>contractSnapshot</code> answer whether a change is breaking, position by position, with a checked witness for every breaking answer. <code>fragmentImplies</code> compares two descriptors.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Verdict vectors</strong><span>Band and relation semantics as language-neutral data, run through the decorator weave, <code>contract()</code> and <code>contract.checked</code>, which must agree.</span></div></li>
           <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Build-time contract lint</strong><span><code>adorn/eslint</code>: typed rules that move runtime refusals and unenforced contracts to the editor, with <code>recommended</code>, <code>strict</code> and <code>boundary(globs)</code> presets, <code>adorn-allow</code> reasons for opt-outs, and <code>ADN</code> ids shared with the runtime's diagnostic codes. <a href="lint/">The rules</a>.</span></div></li>
-          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Add-ons as subpath exports</strong><span><code>adorn/test</code>, <code>adorn/otel</code> and <code>adorn/eslint</code>, each behind optional peers.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>The frame rule</strong><span>A step reads and changes the world only where its contract's <code>effects</code> declare, through a <a href="reference/effects.html"><code>capabilities()</code></a> bag adorn guards for every call — <code>@Effects</code>, <code>nodeCapabilities</code>, and the <code>no-escape-hatch</code> / <code>no-ambient-effect</code> lint rules that close the other doors. <a href="reference/effects.html">Effects &amp; capabilities</a>.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Record &amp; replay</strong><span>Record a contracted run as data, replay it to find where a new run diverges, and judge every call again out-of-process from the record alone — <code>adorn/record</code>, with a trusted bootstrap and a child-process host. <a href="reference/record.html">Record &amp; replay</a>.</span></div></li>
+          <li data-status="shipped"><span class="pill ok">shipped</span><div><strong>Add-ons as subpath exports</strong><span><code>adorn/test</code>, <code>adorn/otel</code> and <code>adorn/eslint</code> behind optional peers, and <code>adorn/effects</code> and <code>adorn/record</code> on Node built-ins alone.</span></div></li>
           <li data-status="rough"><span class="pill warn">rough</span><div><strong>0.5 is a breaking upgrade</strong><span>A tool schema needs <code>@Name</code> on every parameter, OpenTelemetry attributes key on declared names, <code>@Telemetry</code> takes no name, and <code>@Contract()</code> may return a validating subclass that refuses a construction leaving a required field unset. Each breaking entry in the <a href="https://github.com/natwhite/adorn/blob/master/CHANGELOG.md">changelog</a> carries its migration line.</span></div></li>
           <li data-status="rough"><span class="pill warn">rough</span><div><strong>Names are declared by hand</strong><span>A name read from the source still labels messages and docs, and a minifier renames it. Anything that keys on a name needs <code>@Name</code>, written beside the parameter it names.</span></div></li>
           <li data-status="rough"><span class="pill warn">rough</span><div><strong>Closures can't be projected</strong><span>Closures in <code>@Requires</code>, <code>@Ensures</code> and <code>@EnabledWhen</code> are enforced but invisible to docs and schema. A relation clause shows in docs and round-trips through JSON, though not JSON Schema.</span></div></li>

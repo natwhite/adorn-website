@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Effects &amp; capabilities | adorn reference</title>
+  <meta name="description" content="The frame rule: a step reads and changes only the world its contract declares. Declare effects as data, hand the step a capabilities() bag, and adorn guards every use — @Effects, capabilities, nodeCapabilities.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/effects">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.6</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · effects</p>
+        <h1>Effects &amp; capabilities</h1>
+        <p class="lede">The frame rule: a step reads outside its inputs, and changes the world, only where its contract
+          says it may. The permission is <strong>data</strong> — <code>effects: [{world, access, scope}]</code> — and the
+          step reaches the world through a <code>capabilities()</code> bag its caller hands it. adorn gives each call its
+          own guarded copy of the bag and checks every use against the declaration, so an undeclared touch is a
+          violation, blamed on the callee, at every trust level.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/effects.html" aria-current="page">Effects &amp; capabilities</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/record.html">Record &amp; replay</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#declaring">Declaring effects</a></li>
+          <li><a href="#bags">Capability bags</a></li>
+          <li><a href="#node">Node capabilities</a></li>
+          <li><a href="#violations">Violations &amp; the effects band</a></li>
+          <li><a href="#vocabulary">Worlds, access &amp; scope</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / effects &amp; capabilities</p>
+
+        <section id="declaring">
+          <h2>Declaring effects</h2>
+          <p>A step's <code>effects</code> list is its permission to touch the world, written as data. Each entry is a
+            <code>{world, access, scope}</code>: a kind of world (<code>files</code>, <code>network</code>,
+            <code>clock</code>, …), the access it grants (<code>read</code>, <code>write</code>, <code>create</code>, …,
+            each admitted only by some worlds), and a scope — the places it reaches
+            (<code>{paths: ['results/**']}</code>) or <code>{unscoped: '&lt;why, in words&gt;'}</code>. An empty list,
+            <code>effects: []</code>, claims the step touches nothing; an <strong>absent</strong> <code>effects</code>
+            states nothing, so it is not checked and a snapshot does not claim it is empty.</p>
+          <figure class="code"><div class="code-head"><span>a step declares what it may read</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, Contracts } from 'adorn';
+import { nodeCapabilities } from 'adorn/effects';
+
+const readNote = contract(
+    {
+        params: [Contracts.defined()],
+        effects: [{ world: 'files', access: ['read'], scope: { paths: ['data/**'] } }],
+    },
+    (caps) =&gt; caps.files!.readSync('data/note.md'),   // the bag is the step's only door to the world   // ◆
+);
+
+readNote(nodeCapabilities({ files: { root: workDir } }));
+</pre></figure>
+          <div class="member" id="m-effects">
+            <h3><code>@Effects([…])</code></h3>
+            <code class="sig">@Effects([{world, access, scope}, …])</code>
+            <p class="tagline">The frame rule on a method, the twin of <code>contract({effects})</code>.</p>
+            <p>Declares the capabilities a method may use and enforces them on every call. Like <code>@Time</code> it
+              enforces by itself — no <code>@Contract()</code> is needed — and it runs at every trust level, never
+              stripped in production. <code>@Effects([])</code> declares that the method has no effects, and the
+              declaration is recorded for <a href="/reference/introspection.html#m-contractsnapshot"><code>contractSnapshot</code></a>.
+              The list is checked when the decorator is applied: an unknown world, an access a world does not admit, an
+              empty or two-member scope, or a path pattern with a <code>..</code> segment is refused there.</p>
+          </div>
+        </section>
+
+        <section id="bags">
+          <h2>Capability bags</h2>
+          <p>adorn does not see a use by patching <code>fs</code>, <code>Date.now</code> or <code>fetch</code>: a patched
+            global cannot say which of two interleaved steps made a call, and adorn reads the clock itself. Instead a
+            step reaches the world through a <strong>capability bag</strong> its caller passes as an argument. Each call
+            gets its own guarded copy of every bag argument, which checks each use against the declared set before doing
+            it, then logs it. The guard is in place before the preconditions and <code>old</code> captures run.</p>
+          <div class="member" id="m-capabilities">
+            <h3><code>capabilities(bag)</code></h3>
+            <code class="sig">capabilities&lt;C extends Capabilities&gt;(bag: C): C</code>
+            <p class="tagline">Makes the bag a contracted step can be handed; the bag is frozen.</p>
+            <p>A bag has one optional member per kind of world adorn can guard: <code>files</code>, <code>clock</code>,
+              <code>randomness</code>, <code>environment</code>, <code>network</code>, <code>observability</code>,
+              <code>rows</code>, <code>service</code>, <code>messages</code>, <code>secrets</code>, <code>programs</code>,
+              <code>memory</code> and <code>person</code>. Only a bag made by <code>capabilities()</code> is recognised;
+              a plain object is not, so its uses are never seen. It is guarded only as a <strong>direct argument</strong>:
+              a bag, or one of its members, found anywhere else in the call's arguments or on <code>this</code> cannot be
+              guarded, so the call fails before the step runs (an <code>'unguarded'</code> violation). Your own
+              implementations go in for the worlds Node has none — <code>rows</code>, a <code>service</code>,
+              <code>messages</code>, <code>secrets</code>, the <code>person</code>.</p>
+          </div>
+        </section>
+
+        <section id="node">
+          <h2>Node capabilities</h2>
+          <p>The <code>adorn/effects</code> add-on supplies what touches Node, kept out of adorn's core graph (which
+            stays <code>{tslib}</code>-only): <code>fs</code>, the clocks, <code>crypto</code>, <code>process.env</code>,
+            <code>fetch</code> and a log writer.</p>
+          <div class="member" id="m-nodecapabilities">
+            <h3><code>nodeCapabilities(options)</code></h3>
+            <code class="sig">nodeCapabilities(options: NodeCapabilityOptions): Capabilities</code>
+            <p class="tagline">Node implementations of the worlds adorn can guard. The one runtime export of <code>adorn/effects</code>.</p>
+            <p>Each member is made only when asked for, with exactly what it needs — nothing is defaulted. A member left
+              out is not in the bag.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Option</th><th>Makes</th></tr></thead>
+                <tbody>
+                  <tr><td><code>files: {root, readsRoot?}</code></td><td>A file system rooted at <code>root</code>; scope patterns read relative to the root's real path. <code>readsRoot: false</code> never reads the root folder itself, for a runtime that grants file by file (Deno's <code>--allow-read</code>).</td></tr>
+                  <tr><td><code>clock: true</code></td><td>The wall clock (<code>Date.now</code>) and the monotonic one (<code>performance.now</code>).</td></tr>
+                  <tr><td><code>randomness: {source}</code></td><td><code>'cryptographic'</code> (<code>crypto.randomBytes</code>) or <code>{source: 'seeded', seed}</code> (mulberry32 over the seed).</td></tr>
+                  <tr><td><code>environment: true</code></td><td><code>process.env</code>.</td></tr>
+                  <tr><td><code>network: true</code></td><td>The global <code>fetch</code>.</td></tr>
+                  <tr><td><code>observability: {write}</code></td><td>Where a log line goes: <code>write(channel, message)</code>.</td></tr>
+                  <tr><td><code>programs: {cwd, env?}</code></td><td>Other programs, run with <code>child_process.execFile</code> (no shell) in <code>cwd</code>. <code>env</code> gives the program exactly those variables and no other.</td></tr>
+                  <tr><td><code>memory: {store}</code></td><td>Shared state objects held in <code>store</code>, a <code>Map</code> the caller owns, so steps given the same map share them.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The worlds with no Node implementation — <code>rows</code>, <code>service</code>, <code>messages</code>,
+              <code>secrets</code>, <code>person</code> — are the caller's to supply to <code>capabilities()</code>
+              directly.</p>
+          </div>
+        </section>
+
+        <section id="violations">
+          <h2>Violations &amp; the effects band</h2>
+          <p>A use outside the declared set is a violation of the <code>effects</code> band, blamed on the callee, with
+            <strong>writes semantics</strong>: a write to an undeclared place is a violation even when it writes back
+            what was already there. The band runs at every trust level and is never stripped. The <code>'warn'</code>
+            policy, or a suppressing handler, softens the <em>reaction</em> — the use goes ahead, logged — but never the
+            <em>verdict</em>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Reason</th><th>Means</th></tr></thead>
+              <tbody>
+                <tr><td><code>undeclared</code></td><td>A use whose world, access or place is outside the declared set.</td></tr>
+                <tr><td><code>unfinished</code></td><td>A use still pending when the call settled: it did not finish inside the step.</td></tr>
+                <tr><td><code>after-step</code></td><td>A use after the call has settled, reported when it happens.</td></tr>
+                <tr><td><code>unguarded</code></td><td>A bag, or a member of one, reached other than as a direct argument (inside an argument, or on <code>this</code>): its uses could not be seen, so the call fails before the step runs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Code that reaches the world without a capability — a bare <code>import 'fs'</code> — is not seen at runtime:
+            closing those channels is a <a href="/lint/no-escape-hatch">lint's job</a>, and a step that holds such an
+            escape hatch has an <em>unknown</em> effect set, never an empty one. The static half of the frame rule is the
+            <a href="/lint/">effects lint rules</a> (<code>no-ambient-effect</code>, <code>no-escape-hatch</code>,
+            <code>no-module-state</code> and friends), turned on by <code>adorn.configs.effects</code>.</p>
+        </section>
+
+        <section id="vocabulary">
+          <h2>Worlds, access &amp; scope</h2>
+          <p>The vocabulary is Hence's <code>hence.contract/0</code>. A scope names its places under exactly one member,
+            with a non-empty list; an empty list is refused, never read as "everything". Use <code>{unscoped: '…'}</code>
+            with the reason in words when a capability cannot be scoped.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>World</th><th>Admits access</th><th>Scope member</th></tr></thead>
+              <tbody>
+                <tr><td><code>files</code></td><td>read, write, create, delete</td><td><code>paths</code></td></tr>
+                <tr><td><code>rows</code></td><td>read, write, create, delete</td><td><code>tables</code></td></tr>
+                <tr><td><code>network</code> · <code>service</code></td><td>send, receive</td><td><code>hosts</code></td></tr>
+                <tr><td><code>messages</code></td><td>send, receive</td><td><code>channels</code></td></tr>
+                <tr><td><code>clock</code></td><td>read</td><td><code>clocks</code></td></tr>
+                <tr><td><code>randomness</code></td><td>read</td><td><code>sources</code></td></tr>
+                <tr><td><code>environment</code></td><td>read, write</td><td><code>variables</code></td></tr>
+                <tr><td><code>observability</code></td><td>write</td><td><code>channels</code></td></tr>
+                <tr><td><code>secrets</code></td><td>read</td><td><code>names</code></td></tr>
+                <tr><td><code>programs</code></td><td>run</td><td><code>executables</code></td></tr>
+                <tr><td><code>memory</code></td><td>read, write, create, delete</td><td><code>objects</code></td></tr>
+                <tr><td><code>person</code></td><td>send, receive</td><td><code>people</code></td></tr>
+                <tr><td><code>device</code> · <code>component</code></td><td colspan="2">no capability — a declaration of either is refused (<code>not-enforced</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A recorded run can prove a step touched only what it declared: see
+            <a href="/reference/record.html">Record &amp; replay</a>, which records every use of a bag and judges the
+            <code>effects</code> band again from the host's log.</p>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/conditions.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Pre/postconditions</span>
+          </a>
+          <a class="navcard next" href="/reference/fields.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Fields &amp; constructors</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

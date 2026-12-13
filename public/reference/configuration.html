@@ -22,7 +22,7 @@
     <div class="container header-inner">
       <a class="logo" href="/" aria-label="adorn home">
         <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.5</span>
+        adorn <span class="logo-version">0.6</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="/">Overview</a>
@@ -64,6 +64,7 @@
         <a href="/reference/constraints.html">Constraints</a>
         <a href="/reference/composition.html">Composition &amp; markers</a>
         <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/effects.html">Effects &amp; capabilities</a>
         <a href="/reference/fields.html">Fields &amp; constructors</a>
         <a href="/reference/descriptors.html">Descriptors &amp; values</a>
         <a href="/reference/projections.html">Projections</a>
@@ -71,6 +72,7 @@
         <a href="/reference/privacy.html">Privacy</a>
         <a href="/reference/introspection.html">Introspection &amp; diff</a>
         <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/record.html">Record &amp; replay</a>
         <a href="/reference/configuration.html" aria-current="page">Configuration</a>
         <a href="/reference/cli.html">CLI &amp; gotchas</a>
         <a href="/reference/">API index</a>
@@ -90,6 +92,7 @@
           <li><a href="#policy">Violation policy</a></li>
           <li><a href="#verbosity">Observation verbosity</a></li>
           <li><a href="#diagnostics">Contract diagnostics</a></li>
+          <li><a href="#lock">Settings lock</a></li>
         </ol>
       </nav>
 
@@ -178,10 +181,30 @@
           </div>
         </section>
 
+        <section id="lock">
+          <h2>Settings lock</h2>
+          <p>A trusted bootstrap can pin adorn's settings before it loads code it does not trust, so that code cannot
+            change how its own contracts are enforced or observed (the half of a recorded run that happens in one
+            process). On <code>adorn/observe</code>.</p>
+          <div class="member" id="m-locksettings">
+            <h3><code>lockSettings()</code> · <code>settingsLocked()</code></h3>
+            <code class="sig">lockSettings(): void   settingsLocked(): boolean</code>
+            <p class="tagline">Pin every setting for the rest of the process; read whether it is pinned.</p>
+            <p>After <code>lockSettings()</code>, every enforcement, trust, policy, verbosity, sink and diagnostics setter
+              throws a <code>TypeError</code> naming the lock, the configuration state is frozen and its process-global
+              slot pinned, and the clock is withheld from the code — <code>setTimingSink</code> throws, <code>@Time</code>
+              given its own <code>sink</code> throws, and reading a <code>contract.checked()</code> verdict's
+              <code>durationMs</code> throws. A setting changed <em>before</em> the lock stays as set, so pin what you
+              mean to pin first; the lock cannot be undone. The run recorder has its own lock,
+              <a href="/reference/observability.html#m-callrecorder"><code>setCallRecorder(r, {lock: true})</code></a>,
+              and <code>settingsLocked()</code> reads the flag every covered setter checks.</p>
+          </div>
+        </section>
+
         <nav class="navcards" aria-label="Previous and next">
-          <a class="navcard prev" href="/reference/testing.html">
+          <a class="navcard prev" href="/reference/record.html">
             <span class="nc-dir">Previous</span>
-            <span class="nc-title">Testing</span>
+            <span class="nc-title">Record &amp; replay</span>
           </a>
           <a class="navcard next" href="/reference/cli.html">
             <span class="nc-dir">Next</span>

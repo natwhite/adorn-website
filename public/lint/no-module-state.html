@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>adorn/no-module-state | adorn lint rule ADN0513</title>
+  <meta name="description" content="adorn/no-module-state (ADN0513): No module-level or static mutable state beside a contracted step.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/lint/no-module-state">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.6</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/" aria-current="page">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Lint rule · ADN0513</p>
+        <h1><code>adorn/no-module-state</code></h1>
+        <p class="lede">No module-level or static mutable state beside a contracted step.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#reports">What it reports</a></li>
+          <li><a href="#why">Why</a></li>
+          <li><a href="#examples">Examples</a></li>
+          <li><a href="#details">Details</a></li>
+          <li><a href="#options">Options</a></li>
+          <li><a href="#messages">Messages</a></li>
+          <li><a href="/lint/">All rules</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <section id="reports">
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>Id</th><td><code>ADN0513</code>, the prefix of every message</td></tr>
+                <tr><th><code>recommended</code></th><td><span class="pill brass">off</span></td></tr>
+                <tr><th><code>strict</code></th><td><span class="pill brass">off</span></td></tr>
+                <tr><th>Fixable</th><td>no</td></tr>
+                <tr><th>Needs type information</th><td>no: it also runs in an untyped config</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h2>What it reports</h2>
+          <p>Hidden mutable state in a file that declares a contracted step: a module-level <code>let</code> or <code>var</code>; a <code>static</code> field that is not <code>readonly</code>; from inside a function, a write through a module-level binding (<code>cache.last = x</code>, <code>Config.debug = true</code>) or a call that changes a built-in collection in place through one (<code>cache.set(k, v)</code>, <code>list.push(x)</code>); a write to the global object or a built-in anywhere (<code>globalThis.x = 1</code>, <code>Array.prototype.f = …</code>); and, from inside a function, handing on a module-level binding that holds a mutable value (<code>const m = cache</code>, <code>f(cache)</code>, <code>return cache</code>).</p>
+        </section>
+
+        <section id="why">
+          <h2>Why</h2>
+          <p>Module-level and static state is read and written by every call, and no capability mediates it, so a step that touches it has an effect its contract can never state (DEC-139). The fix is to pass the state in and out as a value, or to reach it through a capability the step is handed, such as <code>memory</code> or <code>rows</code>.</p>
+        </section>
+
+        <section id="examples">
+          <h2>Examples</h2>
+          <h3>Reported</h3>
+          <figure class="code"><div class="code-head"><span>reported by adorn/no-module-state</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, Contracts } from 'adorn';
+
+let count = 0;   // module-level mutable state every call shares
+
+export const tick = contract(
+    { params: [Contracts.defined()], effects: [] },
+    (step: number) =&gt; count += step,
+);
+</pre></figure>
+          <h3>Accepted</h3>
+          <figure class="code"><div class="code-head"><span>accepted</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { contract, Contracts } from 'adorn';
+
+export const tick = contract(
+    { params: [Contracts.defined(), Contracts.defined()], effects: [] },
+    (count: number, step: number) =&gt; count + step,
+);
+</pre></figure>
+        </section>
+
+        <section id="details">
+          <h2>Details</h2>
+          <ul><li>A binding whose own method of that name reads no <code>this</code> is not reported (<code>const box = {set: (x) =&gt; …}; box.set(1)</code>), and reading a member, iterating, or spreading into a copy hands nothing on.</li><li>Not seen: a method of another name that mutates its receiver, a value handed on at the top level, a member of a module binding handed on (<code>f(cache.rows)</code>), and state held in another module.</li><li>The mutating collection methods are a fixed set: <code>set</code>/<code>add</code>/<code>delete</code>/<code>clear</code>, and arrays' <code>push</code>, <code>pop</code>, <code>shift</code>, <code>splice</code>, <code>sort</code> and the like.</li></ul>
+          <p>To keep a finding on purpose, disable it with a reason, which <a href="/lint/justify-opt-out"><code>justify-opt-out</code></a> checks: <code>// eslint-disable-next-line adorn/no-module-state -- &lt;why&gt;</code>.</p>
+        </section>
+
+        <section id="options">
+          <h2>Options</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Effect</th></tr></thead>
+              <tbody>
+                <tr><td><code>scope</code></td><td><code>string</code></td><td><code>&quot;declaring&quot;</code></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="messages">
+          <h2>Messages</h2>
+          <p>The text ESLint prints, read from the rule itself. <code>{{…}}</code> is filled in for each finding.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Message id</th><th>Text</th></tr></thead>
+              <tbody>
+                <tr><td><code>moduleBinding</code></td><td>[ADN0513] Module-level `{{kind}} {{name}}` is state no capability mediates: a step that reads or writes it has an effect its contract cannot state. Make it `const` over an immutable value, pass it in, or keep it in the bag's `memory` capability.</td></tr>
+                <tr><td><code>staticField</code></td><td>[ADN0513] Static field '{{name}}' is writable: state shared by every call. Make it `static readonly`, or pass the state in.</td></tr>
+                <tr><td><code>moduleWrite</code></td><td>[ADN0513] This writes through module-level '{{name}}' from inside a function: hidden state no capability mediates.</td></tr>
+                <tr><td><code>globalWrite</code></td><td>[ADN0513] This writes through {{name}}, state shared by the whole process.</td></tr>
+                <tr><td><code>moduleMutation</code></td><td>[ADN0513] `{{method}}()` changes module-level '{{name}}' in place from inside a function: hidden state no capability mediates (a value one call leaves for another).</td></tr>
+                <tr><td><code>moduleAlias</code></td><td>[ADN0513] This hands module-level '{{name}}' on from inside a function: whatever receives it can change it, state every call shares that no capability mediates. Pass a copy, or freeze it where it is declared (Object.freeze).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><a href="/lint/">All rules</a> · <a href="https://github.com/natwhite/adorn/blob/master/docs/add-ons.md#adorneslint--build-time-contract-lint">the adorn/eslint guide</a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

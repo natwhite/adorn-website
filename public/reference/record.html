@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Record &amp; replay | adorn reference</title>
+  <meta name="description" content="Record a contracted run as data, replay it against the record to find divergences, and judge every call again out-of-process from the record alone — createRecorder, recordRun, replay, createVerifier. The adorn/record add-on.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://adorn-ts.dev/reference/record">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>try{var t=localStorage.getItem('adorn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="adorn home">
+        <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
+        adorn <span class="logo-version">0.6</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Site">
+        <a href="/">Overview</a>
+        <a href="/playground.html">Playground</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/" aria-current="page">Reference</a>
+        <a href="/lint/">Lint</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/natwhite/adorn" aria-label="adorn on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.8 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="doc-hero">
+      <div class="container">
+        <p class="eyebrow">Reference · record</p>
+        <h1>Record &amp; replay</h1>
+        <p class="lede">The <code>adorn/record</code> add-on writes one run as data — every <code>contract()</code> call,
+          each band's verdict, every effects violation, and every use of the world through a capability bag — in the
+          format <code>hence.adorn-record/2</code>. A record can then be <strong>replayed</strong> to find where a new
+          run diverges, or handed to an <strong>out-of-process verifier</strong> that judges every call again from the
+          record alone, in a process the recorded code never touched.</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout has-tree">
+      <aside class="docnav" aria-label="Documentation">
+        <p class="nav-group">Guide</p>
+        <a href="/">Overview</a>
+        <a href="/get-started.html">Get started</a>
+        <p class="nav-group">Reference</p>
+        <a href="/reference/constraints.html">Constraints</a>
+        <a href="/reference/composition.html">Composition &amp; markers</a>
+        <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/effects.html">Effects &amp; capabilities</a>
+        <a href="/reference/fields.html">Fields &amp; constructors</a>
+        <a href="/reference/descriptors.html">Descriptors &amp; values</a>
+        <a href="/reference/projections.html">Projections</a>
+        <a href="/reference/observability.html">Observability</a>
+        <a href="/reference/privacy.html">Privacy</a>
+        <a href="/reference/introspection.html">Introspection &amp; diff</a>
+        <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/record.html" aria-current="page">Record &amp; replay</a>
+        <a href="/reference/configuration.html">Configuration</a>
+        <a href="/reference/cli.html">CLI &amp; gotchas</a>
+        <a href="/reference/">API index</a>
+        <p class="nav-group">Internals</p>
+        <a href="/architecture.html">Architecture</a>
+        <p class="nav-group">Tools</p>
+        <a href="/lint/">Lint</a>
+        <a href="/playground.html">Playground</a>
+        <p class="nav-group">Project</p>
+        <a href="/#status">Status</a>
+      </aside>
+
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#record">Recording a run</a></li>
+          <li><a href="#bootstrap">The trusted bootstrap</a></li>
+          <li><a href="#remote">Out-of-process runs</a></li>
+          <li><a href="#replay">Replay &amp; divergence</a></li>
+          <li><a href="#verify">The verifier</a></li>
+          <li><a href="#encode">Encoding values</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc">
+        <p class="crumb"><a href="/reference/">Reference</a> / record &amp; replay</p>
+
+        <div class="callout">
+          <p><strong>Values in the clear.</strong> A record holds arguments, results and reads verbatim. It is for runs
+            on <strong>synthetic data</strong>; a run on real data would need redaction, which this add-on does not do.</p>
+        </div>
+
+        <section id="record">
+          <h2>Recording a run</h2>
+          <p>A record is written through a privileged seam, separate from the value-free observation sink: the core's
+            <a href="/reference/observability.html"><code>setCallRecorder</code></a> in <code>adorn/observe</code>.
+            Nothing is recorded until a recorder is installed. For each <code>contract()</code> call it captures the
+            arguments as passed and the contract's identity, every band's outcome (held or failed), each effects
+            violation, and the one terminal outcome — and every use of a recording bag. The record is JSON Lines, one
+            <code>{seq, kind, …}</code> entry per line, the header first and a summary last; there is no wall-clock time
+            or duration in it.</p>
+          <div class="member" id="m-createrecorder">
+            <h3><code>createRecorder(options?)</code></h3>
+            <code class="sig">createRecorder(options?: RecorderOptions): Recorder</code>
+            <p class="tagline">A run recorder for the call-recorder seam, writing <code>hence.adorn-record/2</code>.</p>
+            <p>Install it with <code>setCallRecorder</code> so <code>contract()</code> calls reach it; the decorator weave
+              (<code>@Contract</code>, <code>@Validate</code>) does not report to it. <code>serialiseRecord(entries)</code>
+              writes the entries as text, and <code>readRecord(text)</code> reads them back, checking the framing (every
+              line JSON, <code>seq</code> from 0 with no gap, the header and summary present and agreeing) — a truncated
+              or incomplete record is refused as <code>RecordInvalid</code>, never mistaken for a divergence.</p>
+          </div>
+          <div class="member" id="m-recordingcapabilities">
+            <h3><code>recordingCapabilities(inner, recorder, options)</code></h3>
+            <code class="sig">recordingCapabilities(inner: Capabilities, recorder: Recorder, options): Capabilities</code>
+            <p class="tagline">Wrap a capability bag so every use of it is recorded.</p>
+            <p>Returns a bag made by <a href="/reference/effects.html#m-capabilities"><code>capabilities()</code></a>. It
+              <strong>records but does not judge</strong> — a contracted step still has every use checked by its own
+              frame. It wraps only the members in <code>RECORDED_MEMBERS</code> — <code>files</code>, <code>clock</code>,
+              <code>randomness</code>, <code>environment</code> and <code>observability</code> — and refuses any other,
+              since a member passed through unrecorded would make the record claim less than the run did.</p>
+          </div>
+        </section>
+
+        <section id="bootstrap">
+          <h2>The trusted bootstrap</h2>
+          <p>A run you mean to trust is started by a bootstrap, not by the code under test: it installs the recorder
+            before the first contracted call, pins the enforcement mode to <code>development</code> and the violation
+            policy to <code>throw</code> (so checks never depend on <code>NODE_ENV</code>), and writes the record itself,
+            outside every capability bag — so the record never records itself.</p>
+          <div class="member" id="m-recordrun">
+            <h3><code>recordRun(options)</code></h3>
+            <code class="sig">recordRun(options: RecordRunOptions): Promise&lt;{ exitCode, record }&gt;</code>
+            <p class="tagline">Run code recorded, returning the exit code and the record.</p>
+            <p>With an <code>out</code> path the record file is opened <strong>before</strong> anything of the run is
+              loaded and refused (<code>RecordRefused</code>) if it already exists or lies under a bag's root; a failure
+              to write it is thrown after the run, never hidden. <code>openRecordFile(out)</code> and
+              <code>startRecording(options)</code> are the bootstrap <em>in parts</em>: <code>startRecording</code> pins
+              the mode and policy and makes the recorder and bags but runs nothing, so a runner can run the code in
+              another process and answer its uses with <code>serveRemote</code>.</p>
+          </div>
+        </section>
+
+        <section id="remote">
+          <h2>Out-of-process runs</h2>
+          <p>In one process nothing the bootstrap does is out of the code's reach: it could pre-write the record file, or
+            reach the installed recorder through adorn's process-global registry. So the strongest records put the code
+            in a <strong>child process</strong> and keep the record on a trusted host.</p>
+          <div class="member" id="m-remoterun">
+            <h3><code>remoteRun(channel, options?)</code> · <code>serveRemote(target)</code></h3>
+            <code class="sig">remoteRun(channel: RemoteChannel, options?: RemoteRunOptions): RemoteRun   serveRemote(target): RemoteHost</code>
+            <p class="tagline">The child's side and the host's side of a recorded run across a process boundary.</p>
+            <p><code>remoteRun</code> is the child: a call recorder that sends what <code>contract()</code> reports, and
+              one bag per manifest whose every world use is asked of the host. The child's bootstrap installs the
+              recorder locked (<code>setCallRecorder(run.recorder, { lock: true })</code>) so code cannot remove or
+              replace it. <code>serveRemote</code> is the host: it takes the child's messages into its recorder and
+              answers each use by performing it on its own recording bags, as the child's current call — so the world is
+              the <em>host's</em> observation, not the child's word, and the record file is the host's alone. What
+              <code>contract()</code> reports is still the child's claim; only the static <a href="/lint/no-escape-hatch"><code>no-escape-hatch</code></a>
+              rule stands between code that reaches the locked recorder and a forged verdict, and a runner states that
+              check's result in the record's header. <code>remoteRun</code>'s <code>isolate</code> option runs each
+              <code>effects: []</code> call on fresh decodes, so the body shares no object with its caller.</p>
+          </div>
+        </section>
+
+        <section id="replay">
+          <h2>Replay &amp; divergence</h2>
+          <p><code>replay(options)</code> runs the code again against <strong>replaying bags</strong> — a recording bag
+            over a bag that performs nothing and answers from the record — and compares every new entry with its recorded
+            counterpart, installing its own recorder and restoring the previous one.
+            <code>startReplay(options)</code> does everything but run (reads and checks the record, checks the build,
+            builds the bags and recorder), so the caller runs the code here or in another process.
+            <code>compareRecords(recorded, replayed, options?)</code> is the comparison engine: calls match under matched
+            parents by step name, every other entry by site; the raw call id is never compared.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Divergence class</th><th>Means</th></tr></thead>
+              <tbody>
+                <tr><td><code>ExtraRequest</code></td><td>A new entry with no counterpart in the record.</td></tr>
+                <tr><td><code>MissingRequest</code></td><td>A recorded entry the new run never reached.</td></tr>
+                <tr><td><code>DifferentRequest</code></td><td>The same site made a different request — a call's arguments, a use's path or place.</td></tr>
+                <tr><td><code>DifferentEffect</code></td><td>The same request, a different outcome — bytes, output, result or error, a band's verdict, a violation, the exit code.</td></tr>
+                <tr><td><code>DifferentContract</code></td><td>A matched call ran under another contract than recorded (its <code>contractSnapshot</code> differs; a closure clause is compared only as being one).</td></tr>
+                <tr><td><code>Order</code></td><td>A matched entry came before one matched earlier.</td></tr>
+                <tr><td><code>RecordGap</code></td><td>A use the record has nothing to serve for.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Strict mode (the default) reports the first divergence; lenient reports all. Neither invents an answer: when
+            a use cannot be served the run is <strong>stopped</strong> there (<code>ReplayStopped</code>), later uses
+            refused too, and what it did not reach is reported as <em>unexamined</em>, never missing.
+            <code>ReplayRefused</code> is thrown before running when the build differs or the record is not one. A
+            matched entry found equal whose snapshots hold a class instance is a <code>PartlyCompared</code>: an
+            instance's private fields and inherited accessors are not in a snapshot, so the two may differ there unseen.</p>
+        </section>
+
+        <section id="verify">
+          <h2>The verifier</h2>
+          <p>Replay re-runs the code; the <strong>verifier</strong> never does. It judges every band of every recorded
+            call again — by the same band evaluator <code>contract()</code> runs — in a process the recorded code never
+            touched, on a fresh decode of the recorded values (one copy per clause, so a mutating clause changes only its
+            own). The <code>effects</code> band is judged from the host's logged uses with the frame's own rule. A band
+            whose values do not decode to what was judged is <code>unknown</code>, never held, and says why.</p>
+          <div class="member" id="m-createverifier">
+            <h3><code>createVerifier(steps)</code> · <code>verifyRecord(verifier, entries)</code></h3>
+            <code class="sig">createVerifier(steps: Record&lt;string, VerifierSource&gt;): Verifier   verifyRecord(verifier, entries): CallVerdicts[]</code>
+            <p class="tagline">Load the contracts once (one frozen module, many records); judge every call of a record.</p>
+            <p><code>steps</code> maps each step's name, as the record's call entries give it, to its contract.
+              <code>callsOfRecord(entries)</code> pulls out the <code>RecordedCall</code>s a record holds — arguments,
+              outcome, the host's world uses, the child's claimed verdicts. Each <code>CallVerdicts</code> carries
+              <code>contract</code> (<code>'matches'</code>, <code>'differs'</code> or <code>'unknown'</code>), the
+              per-band results, and <code>faults</code>: each way the child's claims differ from what the verifier finds.</p>
+          </div>
+          <figure class="code"><div class="code-head"><span>verify a record against the steps that produced it</span><button class="copy" type="button">copy</button></div>
+<pre data-lang="ts">
+import { createVerifier, readRecord, verifyRecord } from 'adorn/record';
+import * as steps from './steps';   // the frozen module whose contracts judged the run
+
+const verifier = createVerifier({ importRow: steps.importRow });
+const entries = readRecord(recordText);          // frames checked, else RecordInvalid   // ◆
+for (const call of verifyRecord(verifier, entries)) {
+    if (call.contract !== 'matches') console.log(call.contract, call.faults);
+}
+</pre></figure>
+          <p><code>callAgain(call, fn)</code> re-runs an <code>effects: []</code> step on a fresh decode of the recorded
+            arguments and compares its encoded outcome with the recorded one (<code>same</code>, <code>differs</code>, or
+            not called); <code>rawTargetOf(fn)</code> returns the un-enforced function a <code>contract()</code> wrapper
+            wraps, so a fuzzer's oracle stays independent of the wrapper's enforcement. Both run the recorded code, so
+            soundness rests on <a href="/lint/pure-clauses">pure clauses</a> and the caller owning the process.
+            <code>snapshotDigest(snapshot)</code> and <code>contractDigest(fn)</code> are the <code>sha256:</code>
+            identities a record carries for a value and a contract.</p>
+        </section>
+
+        <section id="encode">
+          <h2>Encoding values</h2>
+          <p>A record stores values losslessly, because plain JSON loses distinctions a comparison needs
+            (<code>undefined</code> vs absent, <code>-0</code>, <code>NaN</code>, a <code>Map</code> vs an object).
+            <code>encode(value)</code> writes every such value as a <code>$</code>-keyed wrapper, a capability bag as
+            <code>{"$bag": "&lt;id&gt;"}</code>, a cycle as the path it returns to, and an unreadable value as
+            <code>{"$unreadable": "&lt;why&gt;"}</code> — nothing throws. <code>decode(json, bag?)</code> gives back the
+            value for the kinds a replay serves; <code>encodeError</code> keeps an error's name, message and code, never
+            its stack.</p>
+          <p><code>canonical(value)</code> is JSON with every object's keys sorted — two snapshots are the same value
+            exactly when their canonical forms are equal — and <code>sha256(text)</code> is the lower-case-hex digest
+            used throughout. <code>holdsOpaque(json)</code> says whether a snapshot holds a class instance (whose private
+            fields it cannot read), and <code>freezePlain(value)</code> freezes a value's plain data all the way down,
+            naming any part it could not freeze.</p>
+        </section>
+
+        <nav class="navcards" aria-label="Previous and next">
+          <a class="navcard prev" href="/reference/testing.html">
+            <span class="nc-dir">Previous</span>
+            <span class="nc-title">Testing</span>
+          </a>
+          <a class="navcard next" href="/reference/configuration.html">
+            <span class="nc-dir">Next</span>
+            <span class="nc-title">Configuration</span>
+          </a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>adorn · contract-driven development for TypeScript · MIT © <span data-year>2026</span> natwhite</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Overview</a>
+        <a href="/architecture.html">Architecture</a>
+        <a href="/reference/">Reference</a>
+        <a href="/lint/">Lint rules</a>
+        <a href="https://github.com/natwhite/adorn/issues">Issues</a>
+        <a href="https://github.com/natwhite/adorn">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

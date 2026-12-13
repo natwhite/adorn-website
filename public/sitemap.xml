@@ -6,6 +6,7 @@
   <url><loc>https://adorn-ts.dev/reference/constraints.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/composition.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/conditions.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/effects.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/fields.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/descriptors.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/projections.html</loc></url>
@@ -13,6 +14,7 @@
   <url><loc>https://adorn-ts.dev/reference/privacy.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/introspection.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/testing.html</loc></url>
+  <url><loc>https://adorn-ts.dev/reference/record.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/configuration.html</loc></url>
   <url><loc>https://adorn-ts.dev/reference/cli.html</loc></url>
   <url><loc>https://adorn-ts.dev/playground.html</loc></url>
@@ -29,4 +31,11 @@
   <url><loc>https://adorn-ts.dev/lint/installer-present</loc></url>
   <url><loc>https://adorn-ts.dev/lint/no-sensitive-to-adorn-sink</loc></url>
   <url><loc>https://adorn-ts.dev/lint/contract-coverage</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/effects-declared</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/explicit-locale</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/no-ambient-effect</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/no-escape-hatch</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/no-module-state</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/no-recursion</loc></url>
+  <url><loc>https://adorn-ts.dev/lint/pure-clauses</loc></url>
 </urlset>

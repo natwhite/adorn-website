@@ -69,13 +69,13 @@ function page({title, description, canonical, body}) {
     <div class="container header-inner">
       <a class="logo" href="/" aria-label="adorn home">
         <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.5</span>
+        adorn <span class="logo-version">0.6</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="/">Overview</a>
         <a href="/playground.html">Playground</a>
         <a href="/architecture.html">Architecture</a>
-        <a href="/reference.html">Reference</a>
+        <a href="/reference/">Reference</a>
         <a href="/lint/" aria-current="page">Lint</a>
       </nav>
       <div class="header-actions">
@@ -102,7 +102,7 @@ ${body}
       <nav class="footer-links" aria-label="Footer">
         <a href="/">Overview</a>
         <a href="/architecture.html">Architecture</a>
-        <a href="/reference.html">Reference</a>
+        <a href="/reference/">Reference</a>
         <a href="/lint/">Lint rules</a>
         <a href="https://github.com/natwhite/adorn/issues">Issues</a>
         <a href="https://github.com/natwhite/adorn">GitHub</a>

@@ -22,7 +22,7 @@
     <div class="container header-inner">
       <a class="logo" href="/" aria-label="adorn home">
         <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.5</span>
+        adorn <span class="logo-version">0.6</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="/">Overview</a>
@@ -65,6 +65,7 @@
         <a href="/reference/constraints.html">Constraints</a>
         <a href="/reference/composition.html">Composition &amp; markers</a>
         <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/effects.html">Effects &amp; capabilities</a>
         <a href="/reference/fields.html">Fields &amp; constructors</a>
         <a href="/reference/descriptors.html">Descriptors &amp; values</a>
         <a href="/reference/projections.html">Projections</a>
@@ -72,6 +73,7 @@
         <a href="/reference/privacy.html">Privacy</a>
         <a href="/reference/introspection.html">Introspection &amp; diff</a>
         <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/record.html">Record &amp; replay</a>
         <a href="/reference/configuration.html">Configuration</a>
         <a href="/reference/cli.html">CLI &amp; gotchas</a>
         <a href="/reference/">API index</a>
@@ -90,6 +92,7 @@
           <li><a href="#decorators">Observe, Log, Time</a></li>
           <li><a href="#sink">The observation sink</a></li>
           <li><a href="#otel">OpenTelemetry</a></li>
+          <li><a href="#recorder">The call recorder</a></li>
         </ol>
       </nav>
 
@@ -182,6 +185,35 @@ setObservationSink(createOtelSink());
               <code>attributesFromValues</code> turns disclosed <code>EmittedValues</code> into span attributes;
               <code>violationAttributes</code> builds value-free attributes for a violation; and
               <code>ADORN_OTEL_VERSION</code> is the instrumentation-scope version reported to OpenTelemetry.</p>
+          </div>
+        </section>
+
+        <section id="recorder">
+          <h2>The call recorder</h2>
+          <p>Separate from the value-free observation sink, a privileged seam reports each <code>contract()</code> call
+            in full — the arguments as passed, every band's outcome, each effect refusal and the one terminal outcome —
+            for the <a href="/reference/record.html">record &amp; replay</a> add-on. The <code>@Contract</code> /
+            <code>@Validate</code> weave does not report here; <code>contract()</code> does. Nothing is recorded until a
+            recorder is installed, and only a trusted bootstrap should install one.</p>
+          <div class="member" id="m-callrecorder">
+            <h3><code>setCallRecorder(recorder, {lock?})</code> · <code>getCallRecorder()</code></h3>
+            <code class="sig">setCallRecorder(recorder: CallRecorder | null, {lock?}?)   getCallRecorder(): CallRecorder | null</code>
+            <p class="tagline">Install or read the process's one call recorder; <code>null</code> removes it.</p>
+            <p>With <code>{lock: true}</code> the recorder is pinned for the rest of the process and its slot made
+              read-only, so untrusted code a trusted bootstrap then loads cannot remove, replace or hide it — a later
+              <code>setCallRecorder</code> throws. <code>getCallRecorder</code> reads the installed one, or
+              <code>null</code>. This seam is the base of
+              <a href="/reference/record.html"><code>adorn/record</code></a>.</p>
+          </div>
+          <div class="member" id="m-guardprobing">
+            <h3><code>guardProbing()</code></h3>
+            <code class="sig">guardProbing(): string | undefined</code>
+            <p class="tagline">The operation a frame's guard is probing a bag for right now, or <code>undefined</code>.</p>
+            <p>While the <a href="/reference/effects.html">frame's</a> guard probes a raw capability bag to judge a use —
+              asking where a path lies and whether it exists — this is the operation it is judging, such as
+              <code>files.write</code>; otherwise <code>undefined</code>. It lets a recording bag tell the guard's own
+              probes apart from the step's uses. Probes are synchronous, so the answer is exact for the call the bag is
+              answering.</p>
           </div>
         </section>
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CLI &amp; gotchas | adorn reference</title>
-  <meta name="description" content="The three CLI commands — adorn docs, adorn schema and the static adorn check — the subpath add-ons and their peer dependencies, the practical gotchas that bite in real projects, and what changed upgrading from 0.4 to 0.5.">
+  <meta name="description" content="The three CLI commands — adorn docs, adorn schema and the static adorn check — the subpath add-ons and their peer dependencies, the practical gotchas that bite in real projects, and the upgrade notes through 0.6.">
   <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131219" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://adorn-ts.dev/reference/cli">
@@ -22,7 +22,7 @@
     <div class="container header-inner">
       <a class="logo" href="/" aria-label="adorn home">
         <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.5</span>
+        adorn <span class="logo-version">0.6</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="/">Overview</a>
@@ -52,7 +52,7 @@
         <h1>CLI &amp; gotchas</h1>
         <p class="lede">Three commands project your contracts to docs and schemas and catch privacy leaks statically; the
           add-ons ship in the package behind their peer dependencies. This page also collects the things that bite in
-          real projects, and what changed from 0.4.</p>
+          real projects, and what changed across releases.</p>
       </div>
     </div>
 
@@ -65,6 +65,7 @@
         <a href="/reference/constraints.html">Constraints</a>
         <a href="/reference/composition.html">Composition &amp; markers</a>
         <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/effects.html">Effects &amp; capabilities</a>
         <a href="/reference/fields.html">Fields &amp; constructors</a>
         <a href="/reference/descriptors.html">Descriptors &amp; values</a>
         <a href="/reference/projections.html">Projections</a>
@@ -72,6 +73,7 @@
         <a href="/reference/privacy.html">Privacy</a>
         <a href="/reference/introspection.html">Introspection &amp; diff</a>
         <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/record.html">Record &amp; replay</a>
         <a href="/reference/configuration.html">Configuration</a>
         <a href="/reference/cli.html" aria-current="page">CLI &amp; gotchas</a>
         <a href="/reference/">API index</a>
@@ -90,7 +92,7 @@
           <li><a href="#cli">The commands</a></li>
           <li><a href="#addons">Add-ons &amp; peers</a></li>
           <li><a href="#gotchas">Gotchas</a></li>
-          <li><a href="#upgrading">Upgrading from 0.4</a></li>
+          <li><a href="#upgrading">Upgrading</a></li>
         </ol>
       </nav>
 
@@ -116,8 +118,8 @@ adorn check  tsconfig.json                       # @Sensitive values reaching an
 
         <section id="addons">
           <h2>Add-ons &amp; peers</h2>
-          <p>All three add-ons ship inside the package as subpath exports. Importing the root never loads them, and each
-            needs its peer dependencies only when you use it.</p>
+          <p>The add-ons ship inside the package as subpath exports. Importing the root never loads them, and each needs
+            its peer dependencies only when you use it.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Subpath</th><th>Needs</th><th>For</th></tr></thead>
@@ -125,6 +127,8 @@ adorn check  tsconfig.json                       # @Sensitive values reaching an
                 <tr><td><code>adorn/test</code></td><td><code>fast-check</code></td><td><a href="/reference/testing.html">Property-based testing</a> against the contract.</td></tr>
                 <tr><td><code>adorn/otel</code></td><td><code>@opentelemetry/api</code></td><td><a href="/reference/observability.html#otel">Bridging the observation stream</a> to OpenTelemetry.</td></tr>
                 <tr><td><code>adorn/eslint</code></td><td><code>eslint</code>, <code>typescript-eslint</code></td><td><a href="/lint/">A typed lint</a> that moves refusals and unenforced contracts to build time.</td></tr>
+                <tr><td><code>adorn/effects</code></td><td>Node built-ins</td><td>The <a href="/reference/effects.html">frame rule's Node capabilities</a> — <code>nodeCapabilities</code> over <code>fs</code>, the clocks, <code>crypto</code>, <code>process.env</code> and <code>fetch</code>.</td></tr>
+                <tr><td><code>adorn/record</code></td><td>Node built-ins</td><td><a href="/reference/record.html">Recording and replaying</a> a contracted run, and the out-of-process verifier.</td></tr>
               </tbody>
             </table>
           </div>
@@ -170,8 +174,13 @@ adorn check  tsconfig.json                       # @Sensitive values reaching an
         </section>
 
         <section id="upgrading">
-          <h2>Upgrading from 0.4</h2>
-          <p>Add <a href="/reference/fields.html#names"><code>@Name</code></a> to the parameters of every method you
+          <h2>Upgrading</h2>
+          <p><strong>0.5 → 0.6</strong> is additive: no runtime export was removed, so code written against 0.5 keeps
+            working unchanged. New are the <a href="/reference/effects.html">frame rule</a> (effects &amp; capabilities),
+            <a href="/reference/record.html">record &amp; replay</a> (<code>adorn/record</code>), a settings lock
+            (<a href="/reference/configuration.html#m-locksettings"><code>lockSettings</code></a>), and the effects
+            <a href="/lint/">lint rules</a>.</p>
+          <p><strong>0.4 → 0.5</strong> was breaking. Add <a href="/reference/fields.html#names"><code>@Name</code></a> to the parameters of every method you
             project as a tool, and to every disclosed parameter whose OpenTelemetry attribute a dashboard reads; drop the
             name argument from <a href="/reference/privacy.html#m-telemetry"><code>@Telemetry</code></a>; and assign
             every required field contract in the constructor, or mark it

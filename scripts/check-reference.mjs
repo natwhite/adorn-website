@@ -27,6 +27,8 @@ const modules = {
     'adorn/test': require(resolve(adornDir, 'dist/addons/test/index.js')),
     'adorn/otel': require(resolve(adornDir, 'dist/addons/otel/index.js')),
     'adorn/eslint': require(resolve(adornDir, 'dist/addons/eslint/index.js')),
+    'adorn/effects': require(resolve(adornDir, 'dist/addons/effects/index.js')),
+    'adorn/record': require(resolve(adornDir, 'dist/addons/record/index.js')),
 };
 
 const sandbox = {window: {}};

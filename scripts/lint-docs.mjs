@@ -239,6 +239,152 @@ export const quote = contract(
 );`,
         notes: `<p>Skipped: functions and methods with no parameters, constructors (a constructor contract is optional), accessors, overload signatures, and private, protected or <code>#</code> members. To keep an uncovered export on purpose: <code>// eslint-disable-next-line adorn/contract-coverage -- &lt;why&gt;</code>.</p>`,
     },
+
+    'no-ambient-effect': {
+        reports: `<p>An ambient channel to the world in a file that declares a contracted step: an <code>import</code>, re-export or <code>require('&lt;literal&gt;')</code> of a module such as <code>fs</code>; a global <code>fetch</code>, <code>console</code>, <code>process</code>, a timer, <code>Date</code>, <code>Math.random</code>, <code>performance</code> or <code>crypto</code>'s random draws (written bare or as <code>globalThis.X</code>); and one of these globals passed on as a value, whose later uses could not be followed. The clock and chance have further doors too: an <code>Intl.DateTimeFormat</code> given no instant formats the current one, <code>new Date()</code> with no arguments reads the clock, <code>crypto.subtle</code> draws keys, <code>URL.createObjectURL</code> a random id. It is file-wide: a helper beside the step is reported as readily as the step itself.</p>`,
+        why: `<p>The frame rule (DEC-139) sees a use only when it goes through a capability bag made by <code>capabilities()</code> and handed to the step as an argument. A channel reached without a bag is not empty of effects but unknown: a patched global cannot say which of two interleaved steps made the call, so adorn does not read one. Closing these channels is the lint's job (DEC-140); each report names the capability to use instead, or that there is none yet.</p>`,
+        bad: `import { contract, Contracts } from 'adorn';
+import type { Capabilities } from 'adorn';
+
+export const now = contract(
+    { params: [Contracts.defined()], effects: [{ world: 'clock', access: ['read'], scope: { clocks: ['wall'] } }] },
+    (caps: Capabilities) => Date.now(),   // Date.now reaches the clock, not through the bag
+);`,
+        good: `import { contract, Contracts } from 'adorn';
+import type { Capabilities } from 'adorn';
+
+export const now = contract(
+    { params: [Contracts.defined()], effects: [{ world: 'clock', access: ['read'], scope: { clocks: ['wall'] } }] },
+    (caps: Capabilities) => caps.clock!.now(),
+);`,
+        notes: `<ul><li>It is file-wide and reads the whole file before reporting, so a channel in a helper above the step still counts.</li><li>Not read: a capability-less channel a library reaches for you, a module imported under a name the rule does not list, code in other files (<code>{scope: 'all'}</code> brings those in), and anything reached by an escape hatch (that is <code>no-escape-hatch</code>'s job).</li><li>The clock and chance have doors beyond the obvious names: an <code>Event</code>'s <code>timeStamp</code>, a <code>File</code> stamped with no <code>lastModified</code>, <code>AbortSignal.timeout</code>, <code>Buffer.allocUnsafe</code>, and the message channels that deliver on a later turn of the event loop.</li></ul>`,
+    },
+
+    'no-escape-hatch': {
+        reports: `<p>An escape hatch in a file that declares a contracted step: <code>eval</code>, the <code>Function</code> constructor (including through a value's <code>.constructor</code>), a dynamic <code>import()</code>, <code>require</code> with a non-literal module name or used as a value, the <code>vm</code> module, <code>module.createRequire</code>, a native addon, <code>WebAssembly</code>, computed access to the global object or the global object passed on as a value, adorn's process-global registry (<code>Symbol.for('adorn.…')</code>), and the run-recorder seam (<code>adorn/observe</code>, <code>adorn/record</code>). A module named by a URL scheme other than <code>node:</code> (<code>data:</code>, <code>http:</code>, <code>blob:</code>, <code>file:</code> …) counts too, in any import or <code>require</code>. A hatch is reported where it is read, not only where it is called.</p>`,
+        why: `<p>An escape hatch can reach any effect without a capability, and no static rule can follow where it leads, so a step that holds one has an unknown effect set, never an empty one. Because the effect set can no longer be read from the text, there is no <code>adorn-allow</code> opt-out for this rule (DEC-139): the hatch has to go.</p>`,
+        bad: `import { contract, Contracts } from 'adorn';
+
+export const load = contract(
+    { params: [Contracts.defined()], effects: [] },
+    (name: string) => import(name),   // a dynamic import() can load any module
+);`,
+        good: `import { contract, Contracts } from 'adorn';
+import { parse } from './parser';
+
+export const load = contract(
+    { params: [Contracts.defined()], effects: [] },
+    (text: string) => parse(text),
+);`,
+        notes: `<ul><li>There is no <code>adorn-allow</code> for this rule; the hatch must be removed, not justified.</li><li>A hatch is reported where it is read, not only where it is called: any read of a <code>.constructor</code> property, or <code>Symbol.for</code> read without being called on a key the rule can read, counts.</li><li>What a relative or package specifier resolves to is not judged here; a runner that must hold its code to the files it linted checks that where it loads them.</li></ul>`,
+    },
+
+    'no-module-state': {
+        reports: `<p>Hidden mutable state in a file that declares a contracted step: a module-level <code>let</code> or <code>var</code>; a <code>static</code> field that is not <code>readonly</code>; from inside a function, a write through a module-level binding (<code>cache.last = x</code>, <code>Config.debug = true</code>) or a call that changes a built-in collection in place through one (<code>cache.set(k, v)</code>, <code>list.push(x)</code>); a write to the global object or a built-in anywhere (<code>globalThis.x = 1</code>, <code>Array.prototype.f = …</code>); and, from inside a function, handing on a module-level binding that holds a mutable value (<code>const m = cache</code>, <code>f(cache)</code>, <code>return cache</code>).</p>`,
+        why: `<p>Module-level and static state is read and written by every call, and no capability mediates it, so a step that touches it has an effect its contract can never state (DEC-139). The fix is to pass the state in and out as a value, or to reach it through a capability the step is handed, such as <code>memory</code> or <code>rows</code>.</p>`,
+        bad: `import { contract, Contracts } from 'adorn';
+
+let count = 0;   // module-level mutable state every call shares
+
+export const tick = contract(
+    { params: [Contracts.defined()], effects: [] },
+    (step: number) => count += step,
+);`,
+        good: `import { contract, Contracts } from 'adorn';
+
+export const tick = contract(
+    { params: [Contracts.defined(), Contracts.defined()], effects: [] },
+    (count: number, step: number) => count + step,
+);`,
+        notes: `<ul><li>A binding whose own method of that name reads no <code>this</code> is not reported (<code>const box = {set: (x) =&gt; …}; box.set(1)</code>), and reading a member, iterating, or spreading into a copy hands nothing on.</li><li>Not seen: a method of another name that mutates its receiver, a value handed on at the top level, a member of a module binding handed on (<code>f(cache.rows)</code>), and state held in another module.</li><li>The mutating collection methods are a fixed set: <code>set</code>/<code>add</code>/<code>delete</code>/<code>clear</code>, and arrays' <code>push</code>, <code>pop</code>, <code>shift</code>, <code>splice</code>, <code>sort</code> and the like.</li></ul>`,
+    },
+
+    'explicit-locale': {
+        reports: `<p>Formatting or comparison that falls back to the host's locale or time zone in a file that declares a contracted step: <code>toLocaleString</code>, <code>toLocaleDateString</code>, <code>toLocaleTimeString</code>, <code>toLocaleUpperCase</code>, <code>toLocaleLowerCase</code> and <code>localeCompare</code> called with no locale argument (or <code>undefined</code>); an <code>Intl</code> formatter, collator or segmenter made with no locale; an <code>Intl.DateTimeFormat</code> whose options are written in place and name no <code>timeZone</code>; and, when the config is typed, a <code>Date</code> formatted by a <code>toLocale*String</code> with no <code>timeZone</code> option, and a <code>Date</code>'s local-time reads (<code>getHours()</code>, <code>toString()</code> …), which use the host's zone.</p>`,
+        why: `<p>The host's locale and time zone are an ambient input: the same step formats or orders text differently on another machine, so its output is not a function of its inputs alone. Naming the locale and <code>timeZone</code> makes the result depend only on what the step was given. Without type information only <code>getTimezoneOffset()</code> is read, the one such name no other type has.</p>`,
+        bad: `import { contract, Contracts } from 'adorn';
+
+export const money = contract(
+    { params: [Contracts.defined()], effects: [] },
+    (n: number) => n.toLocaleString(),   // no locale: formats in the host's locale
+);`,
+        good: `import { contract, Contracts } from 'adorn';
+
+export const money = contract(
+    { params: [Contracts.defined()], effects: [] },
+    (n: number) => n.toLocaleString('en-GB'),
+);`,
+        notes: `<ul><li>A stated locale is not checked for being one the host actually has; options built elsewhere are not read, only those written in place.</li><li>For a <code>Date</code>, pass a <code>timeZone</code> in the options (<code>d.toLocaleString('en-GB', {timeZone: 'UTC'})</code>) and read its fields through a formatter rather than <code>getHours()</code> or <code>toString()</code>, which read the host's zone.</li><li>A step's reading of <code>process.env</code> is a separate channel, reported by <code>no-ambient-effect</code>.</li></ul>`,
+    },
+
+    'no-recursion': {
+        reports: `<p>A function in a file that declares a contracted step that calls itself, directly or through other functions of the same file. The call graph is the file's own: named function declarations, <code>const f = () =&gt; …</code> and function expressions (including a named expression calling its own name), and class methods called as <code>this.m()</code> or <code>Class.m()</code>. A call inside a nested callback counts as a call by the enclosing named function.</p>`,
+        why: `<p>Recursion leaves the call depth without a stated bound, so a step's termination and stack use cannot be read from its text (DEC-140). adorn has no way to state a termination measure, so the rule admits none; the fix is a bounded loop.</p>`,
+        bad: `import { contract, Contracts } from 'adorn';
+
+function fib(n: number): number {
+    return n < 2 ? n : fib(n - 1) + fib(n - 2);   // fib calls itself: the depth has no stated bound
+}
+
+export const run = contract({ params: [Contracts.defined()], effects: [] }, fib);`,
+        good: `import { contract, Contracts } from 'adorn';
+
+function fib(n: number): number {
+    let a = 0;
+    let b = 1;
+    for (let i = 0; i < n; i++) {
+        const next = a + b;
+        a = b;
+        b = next;
+    }
+    return a;
+}
+
+export const run = contract({ params: [Contracts.defined()], effects: [] }, fib);`,
+        notes: `<ul><li>Not seen: recursion through another file, through a function value passed around (<code>apply(f)</code>), or through a method reached any way other than <code>this</code> or the class name.</li><li>The whole file is read before the decision, so a helper above the step that recurses is reported once the step below brings the file into scope.</li></ul>`,
+    },
+
+    'pure-clauses': {
+        reports: `<p>A write inside a contract clause written in place — a <code>requires</code> or <code>ensures</code> closure given to <code>contract()</code> / <code>contract.checked()</code>, or an <code>@Requires</code>, <code>@Ensures</code> or <code>@EnabledWhen</code>. The write is an assignment, <code>++</code>/<code>--</code> or <code>delete</code> whose target is declared outside the clause, or is a member of one of the clause's parameters (the caller's argument) or of <code>this</code>.</p>`,
+        why: `<p>A clause is meant only to observe (DEC-140). A precondition or postcondition that writes state changes the very behaviour it checks, and the step then behaves differently when the checks are turned off, so the check is no longer a check. A clause should read its arguments and <code>this</code>, and nothing more.</p>`,
+        bad: `import { contract, Contracts } from 'adorn';
+
+export const report = contract(
+    {
+        params: [Contracts.defined()],
+        ensures: [(result: string, o: { calls: number }) => { o.calls++; return result.length > 0; }],   // the clause mutates its argument 'o'
+    },
+    (o: { calls: number }) => String(o.calls),
+);`,
+        good: `import { contract, Contracts } from 'adorn';
+
+export const report = contract(
+    {
+        params: [Contracts.defined()],
+        ensures: [(result: string, o: { calls: number }) => result.length > 0],
+    },
+    (o: { calls: number }) => String(o.calls),
+);`,
+        notes: `<ul><li>Not seen: a mutating method call (<code>args.push(x)</code>), a clause given by name rather than written in place, and an effect through a capability or an ambient API (the ambient one is <code>no-ambient-effect</code>'s to report).</li><li>A class invariant is made of field contracts, not closures, so it is not read here.</li></ul>`,
+    },
+
+    'effects-declared': {
+        reports: `<p>A contracted step in the file that states no effects: a <code>contract()</code> or <code>contract.checked()</code> spec written in place with no <code>effects</code> member, and a contracted method (a method under adorn's <code>@Contract</code> or <code>@Validate</code>) with no <code>@Effects</code>. An absent <code>effects</code> states nothing — the frame rule is not checked for that step and its effect set is unknown (DEC-139) — so a step that truly has none writes <code>effects: []</code>.</p>`,
+        why: `<p>An absent <code>effects</code> states nothing: the frame rule cannot be checked for the step, and a snapshot does not claim it is empty. Under the effects preset "has effects" is the exception that is declared, so every step is made to say its effects, and one with none says so with an explicit <code>effects: []</code> (DEC-140).</p>`,
+        bad: `import { contract, Contracts } from 'adorn';
+
+export const add = contract(
+    { params: [Contracts.defined(), Contracts.defined()] },   // no 'effects' member: states nothing
+    (a: number, b: number) => a + b,
+);`,
+        good: `import { contract, Contracts } from 'adorn';
+
+export const add = contract(
+    { params: [Contracts.defined(), Contracts.defined()], effects: [] },
+    (a: number, b: number) => a + b,
+);`,
+        notes: `<ul><li>A contracted method declares its set with <code>@Effects([…])</code>, or <code>@Effects([])</code> for none; it enforces by itself, so no <code>@Contract()</code> is needed alongside it.</li><li>Not reported: a spec built elsewhere or holding a spread (the rule cannot read its members), and a constructor contract (<code>@Effects</code> applies to methods).</li></ul>`,
+    },
 };
 
 // The runtime's development diagnostics (DEC-131): the codes `setContractDiagnosticsSink` receives. DiagnosticCode is

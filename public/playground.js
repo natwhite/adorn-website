@@ -14,7 +14,7 @@
 
   // The npm package name and version. If adorn ever moves (a scope, a rename), change it here only.
   const PKG = 'adorn';
-  const VERSION = '0.5.0';
+  const VERSION = '0.6.0';
 
   // The toolbar note names the installed version from this one constant, so the two can't disagree.
   const versionNote = document.getElementById('sbVersion');

@@ -22,7 +22,7 @@
     <div class="container header-inner">
       <a class="logo" href="/" aria-label="adorn home">
         <img class="logo-mark" src="/assets/logo.svg" alt="" width="32" height="32">
-        adorn <span class="logo-version">0.5</span>
+        adorn <span class="logo-version">0.6</span>
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Site">
         <a href="/">Overview</a>
@@ -66,6 +66,7 @@
         <a href="/reference/constraints.html">Constraints</a>
         <a href="/reference/composition.html">Composition &amp; markers</a>
         <a href="/reference/conditions.html">Pre/postconditions</a>
+        <a href="/reference/effects.html">Effects &amp; capabilities</a>
         <a href="/reference/fields.html">Fields &amp; constructors</a>
         <a href="/reference/descriptors.html" aria-current="page">Descriptors &amp; values</a>
         <a href="/reference/projections.html">Projections</a>
@@ -73,6 +74,7 @@
         <a href="/reference/privacy.html">Privacy</a>
         <a href="/reference/introspection.html">Introspection &amp; diff</a>
         <a href="/reference/testing.html">Testing</a>
+        <a href="/reference/record.html">Record &amp; replay</a>
         <a href="/reference/configuration.html">Configuration</a>
         <a href="/reference/cli.html">CLI &amp; gotchas</a>
         <a href="/reference/">API index</a>
@@ -93,6 +95,7 @@
           <li><a href="#custom">Your own constraints</a></li>
           <li><a href="#values">Working with values</a></li>
           <li><a href="#signatures">Signatures</a></li>
+          <li><a href="#types">Type-only exports</a></li>
         </ol>
       </nav>
 
@@ -262,6 +265,24 @@ const reschedule = contract(
 @Contract({ extraArgs: 'allow' })   // its methods are passed to .map on purpose
 class Formatter { /* … */ }
 </pre></figure>
+        </section>
+
+        <section id="types">
+          <h2>Type-only exports</h2>
+          <p>Alongside the runtime exports, adorn's root re-exports — with <code>export type</code> — the TypeScript shape
+            behind each piece of the surface, so you can annotate values you build by hand. They erase at compile time
+            and add nothing at runtime, so they do not appear in the <a href="/reference/">API index</a>, which lists the
+            runtime surface.</p>
+          <p>The parameter object each constraint factory takes has its own type — <code>RangeParams</code>,
+            <code>MultipleOfParams</code>, <code>PatternParams</code>, <code>FormatParams</code>, <code>OneOfParams</code>,
+            <code>ArrayOfParams</code>, <code>FieldsParams</code>, <code>NullableParams</code>,
+            <code>TimeBoundsParams</code> and the rest — over the general <code>ConstraintParams</code> and
+            <code>ConstraintDescriptor</code>. A custom constraint is typed by <code>ConstraintDefinition</code>,
+            <code>ConstraintFactory</code>, <code>ConstraintKind</code>, <code>Predicate</code> and
+            <code>ViolationContext</code>; a spec and its verdict by <code>ContractSpec</code>, <code>ParamSlot</code>,
+            <code>ContractVerdict</code>, <code>CheckedFn</code> and <code>ContractFn</code>; a capability bag by
+            <code>Capabilities</code> and the per-world <code>FilesCapability</code>, <code>ClockCapability</code> and
+            kin (see <a href="/reference/effects.html">effects &amp; capabilities</a>). Import what you need by name.</p>
         </section>
 
         <nav class="navcards" aria-label="Previous and next">
